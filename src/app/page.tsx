@@ -11,13 +11,13 @@ import { Terminal } from "lucide-react";
 gsap.registerPlugin(ScrollTrigger);
 
 const TOTAL_FRAMES = 192;
-const CDN_URL = "https://cdn.jsdelivr.net/gh/nt-77/doshah-assets/";
+const CDN_URL = "https://cdn.jsdelivr.net/gh/nt-77/doshah-assets@main/";
 const FRAME_DIGITS = 3;
 const PRELOAD_THRESHOLD = 10; // Load 10 frames before showing the site
 const LOAD_TIMEOUT_MS = 3000; // 3 seconds
 
 const getFrameUrl = (frame: number) => {
-  return `${CDN_URL}frame_${String(frame).padStart(FRAME_DIGITS, "0")}.webp`;
+  return `${CDN_URL}frame_${String(frame).padStart(FRAME_DIGITS, "0")}_delay-0.042s.webp`;
 };
 
 const sectionsContent = [
@@ -87,14 +87,14 @@ export default function Home() {
     }, LOAD_TIMEOUT_MS);
 
     const preloadImages = () => {
-      for (let i = 1; i <= frameCount; i++) {
+      for (let i = 0; i < frameCount; i++) {
         const img = new Image();
         img.src = getFrameUrl(i);
         frames.push(img);
         
         img.onload = () => {
           loadedCount++;
-          console.log(`Loaded frame ${i} of ${TOTAL_FRAMES}`);
+          console.log(`Loaded frame ${i + 1} of ${TOTAL_FRAMES}`);
           const progress = (loadedCount / frameCount) * 100;
           setLoadingProgress(progress);
           if (loadedCount >= PRELOAD_THRESHOLD && !isLoaded) {
@@ -130,7 +130,7 @@ export default function Home() {
       canvas.height = 1080;
       
       const frames: HTMLImageElement[] = [];
-      for (let i = 1; i <= TOTAL_FRAMES; i++) {
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
         const img = new Image();
         img.src = getFrameUrl(i);
         frames.push(img);
