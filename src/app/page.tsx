@@ -60,7 +60,6 @@ const sectionsContent = [
 
 export default function Home() {
   const [loadingError, setLoadingError] = useState<string | null>(null);
-  const [fallback, setFallback] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -87,7 +86,7 @@ export default function Home() {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error(`Failed to load ${url}`));
+        img.onerror = (e) => reject(e);
         img.src = url;
       });
     };
@@ -104,17 +103,20 @@ export default function Home() {
                     const img = await loadImage(url);
                     framesRef.current[i] = img;
                     if (i === 0) {
-                        context.drawImage(img, 0, 0, canvas.width, canvas.height);
+                       if (context) {
+                          context.clearRect(0, 0, canvas.width, canvas.height);
+                          context.drawImage(img, 0, 0, canvas.width, canvas.height);
+                       }
                     }
                     success = true;
                     loadedCount++;
-                    console.log(`Loaded frame ${i} of ${TOTAL_FRAMES-1}`);
-                    break;
+                    break; 
                 } catch (error) {
                     // Try next suffix
                 }
             }
              if (!success) {
+                console.log(`Failed to load frame ${i} with any suffix.`);
                 if (i > 0 && framesRef.current[i-1]) {
                     framesRef.current[i] = framesRef.current[i-1];
                 }
@@ -122,8 +124,7 @@ export default function Home() {
         }
         console.log(`Successfully loaded ${loadedCount}/${TOTAL_FRAMES} frames.`);
         if (loadedCount === 0) {
-            setLoadingError("Critical asset loading failed. A 404 or CORS error may have occurred.");
-            setFallback(true);
+            setLoadingError("Critical asset loading failed. All frame variations returned errors.");
         }
         setIsLoading(false);
     };
@@ -135,7 +136,6 @@ export default function Home() {
   useEffect(() => {
     if (!isMounted || isLoading) return;
 
-    // Hard Reset logic for GSAP
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -156,12 +156,11 @@ export default function Home() {
         snap: "frame",
         ease: "none",
         scrollTrigger: {
-          trigger: ".scroll-container",
+          trigger: ".content-container",
           start: "top top",
           end: "bottom bottom",
           scrub: 1,
           onUpdate: (self) => {
-            console.log('Scroll Progress:', self.progress);
             render();
           },
         },
@@ -194,59 +193,53 @@ export default function Home() {
         <h1 className="font-headline text-3xl text-foreground">DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
+      
+      <div className="grid grid-cols-1 md:grid-cols-[75%_25%]">
+        <div className="content-container">
+            {sectionsContent.map((section, index) => (
+              <section
+                key={index}
+                className="min-h-[80vh] flex items-center justify-start p-8 md:p-16"
+              >
+                <div className="max-w-3xl text-left">
+                  <h2 className="font-headline text-5xl md:text-7xl text-primary mb-4">
+                    {section.title}
+                  </h2>
+                  <h3 className="text-xl md:text-2xl text-foreground/80 mb-6 font-body italic">
+                    {section.subtitle}
+                  </h3>
+                  <p className="text-lg text-foreground/60 font-body leading-relaxed">
+                    {section.text}
+                  </p>
+                </div>
+              </section>
+            ))}
 
-      <div className="scroll-container h-[400vh] relative">
-        <div className="animation-container h-screen w-screen sticky top-0">
-          {fallback ? (
-            <div className="w-full h-full flex items-center justify-center bg-black">
-                <svg width="200" height="200" viewBox="0 0 100 100" fill="#941100" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M50 0C32.1 0 17.5 14.6 17.5 32.5C17.5 40.7 21.1 48.1 27 53.8L12.5 95H87.5L73 53.8C78.9 48.1 82.5 40.7 82.5 32.5C82.5 14.6 67.9 0 50 0ZM50 7.5C54.1 7.5 57.5 10.9 57.5 15C57.5 19.1 54.1 22.5 50 22.5C45.9 22.5 42.5 19.1 42.5 15C42.5 10.9 45.9 7.5 50 7.5ZM25 32.5C25 18.4 36.2 7.5 50 7.5V57.5C36.2 57.5 25 46.6 25 32.5ZM75 32.5C75 46.6 63.8 57.5 50 57.5V7.5C63.8 7.5 75 18.4 75 32.5Z" />
-                </svg>
+            <section
+              className="min-h-screen flex flex-col items-center justify-center gap-12 p-8"
+            >
+              <div className="text-center relative">
+                <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2">
+                  Strategic Masters at Your Service.
+                </h2>
+                <p className="text-lg text-foreground/60 mb-8">
+                   Challenge the Kings.
+                </p>
+              </div>
+
+              <div className="relative">
+                <ChessGame />
+              </div>
+            </section>
+        </div>
+        
+        <div className="relative h-full">
+            <div className="sticky top-0 h-screen flex items-center justify-center">
+                 <canvas ref={canvasRef} className="h-auto w-full max-w-full object-contain" />
             </div>
-          ) : (
-            <canvas ref={canvasRef} className="h-full w-full object-contain" />
-          )}
         </div>
       </div>
 
-
-      <div className="relative z-10 bg-background">
-        {sectionsContent.map((section, index) => (
-          <section
-            key={index}
-            className="min-h-screen flex items-center justify-start p-8 md:p-16 w-full md:w-1/2"
-          >
-            <div className="max-w-xl text-left">
-              <h2 className="font-headline text-5xl md:text-7xl text-primary mb-4">
-                {section.title}
-              </h2>
-              <h3 className="text-xl md:text-2xl text-foreground/80 mb-6 font-body italic">
-                {section.subtitle}
-              </h3>
-              <p className="text-lg text-foreground/60 font-body leading-relaxed">
-                {section.text}
-              </p>
-            </div>
-          </section>
-        ))}
-
-        <section
-          className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 relative overflow-hidden"
-        >
-          <div className="text-center relative">
-            <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2">
-              Strategic Masters at Your Service.
-            </h2>
-            <p className="text-lg text-foreground/60 mb-8">
-               Challenge the Kings.
-            </p>
-          </div>
-
-          <div className="relative">
-            <ChessGame />
-          </div>
-        </section>
-      </div>
     </div>
   );
 }
