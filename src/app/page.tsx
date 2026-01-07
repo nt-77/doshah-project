@@ -67,6 +67,7 @@ export default function Home() {
   const mainRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isMounted, setIsMounted] = useState(false);
+  const framesRef = useRef<HTMLImageElement[]>([]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -75,9 +76,17 @@ export default function Home() {
   useEffect(() => {
     if (!isMounted) return;
 
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (canvas) {
+      canvas.width = 1920;
+      canvas.height = 1080;
+    }
+
     const frameCount = TOTAL_FRAMES;
-    const frames: HTMLImageElement[] = [];
     let loadedCount = 0;
+    let failedCount = 0;
+    let firstFrameDrawn = false;
 
     const cleanupTimeout = () => {
       if (timeoutRef.current) {
@@ -88,26 +97,40 @@ export default function Home() {
 
     timeoutRef.current = setTimeout(() => {
       if (!isLoaded) {
+        console.log("Loading timed out. Activating fallback.");
+        setLoadingError("Loading timed out. Displaying fallback content.");
         setFallback(true);
         setIsLoaded(true);
       }
     }, LOAD_TIMEOUT_MS);
-    
-    const preloadImages = () => {
-        const testUrl = getFrameUrl(0);
-        console.log('Testing first frame at:', testUrl);
 
+    const preloadImages = () => {
       for (let i = 0; i < frameCount; i++) {
+        const url = `https://cdn.jsdelivr.net/gh/nt-77/doshah-assets@main/frame_${String(i).padStart(3, '0')}_delay-0.042s.webp`;
         const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.src = getFrameUrl(i);
-        frames.push(img);
+        img.crossOrigin = 'anonymous'; // Set crossOrigin BEFORE src
+        
+        if (i === 0) {
+            console.log('Attempting to load:', url);
+        }
+
+        img.src = url;
+        framesRef.current[i] = img;
         
         img.onload = () => {
           loadedCount++;
+          if (loadedCount === 1) { // First successful load
+              setLoadingError(null); // Clear any potential errors
+              if (context && !firstFrameDrawn) {
+                  context.drawImage(img, 0, 0, canvas.width, canvas.height);
+                  firstFrameDrawn = true;
+              }
+          }
+
           console.log(`Loaded frame ${i + 1} of ${TOTAL_FRAMES}`);
           const progress = (loadedCount / frameCount) * 100;
           setLoadingProgress(progress);
+
           if (loadedCount >= PRELOAD_THRESHOLD && !isLoaded) {
             cleanupTimeout();
             setIsLoaded(true);
@@ -115,11 +138,15 @@ export default function Home() {
         };
 
         img.onerror = () => {
-          if (isLoaded) return;
-          cleanupTimeout();
-          setLoadingError("Error loading animation assets. A 404 or CORS error may have occurred. Displaying fallback.");
-          setFallback(true);
-          setIsLoaded(true);
+          failedCount++;
+          console.error(`Failed to load frame ${i}`);
+          if(failedCount === frameCount && !isLoaded){
+             if (isLoaded) return;
+             cleanupTimeout();
+             setLoadingError("Error loading all animation assets. A 404 or CORS error may have occurred. Displaying fallback.");
+             setFallback(true);
+             setIsLoaded(true);
+          }
         };
       }
     };
@@ -127,7 +154,7 @@ export default function Home() {
     preloadImages();
     
     return () => cleanupTimeout();
-  }, [isLoaded, isMounted]);
+  }, [isMounted, isLoaded]);
 
   useEffect(() => {
     if (!isLoaded || fallback || !isMounted) return;
@@ -135,26 +162,14 @@ export default function Home() {
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-
       const context = canvas.getContext("2d");
-      canvas.width = 1920;
-      canvas.height = 1080;
-      
-      const frames: HTMLImageElement[] = [];
-      for (let i = 0; i < TOTAL_FRAMES; i++) {
-        const img = new Image();
-        img.src = getFrameUrl(i);
-        frames.push(img);
-      }
-      
-      frames[0].onload = render;
 
       const sequence = { frame: 0 };
-
+      
       function render() {
-        if (context && frames[sequence.frame]) {
+        if (context && framesRef.current[sequence.frame]) {
           context.clearRect(0, 0, canvas.width, canvas.height);
-          context.drawImage(frames[sequence.frame], 0, 0, canvas.width, canvas.height);
+          context.drawImage(framesRef.current[sequence.frame], 0, 0, canvas.width, canvas.height);
         }
       }
 
