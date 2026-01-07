@@ -100,9 +100,6 @@ export default function Home() {
             let success = false;
             for (const suffix of suffixesToTry) {
                 const url = getFrameUrl(i, suffix);
-                if (i === 0 && suffix === '0.042s') {
-                    console.log('Attempting to load first frame:', url);
-                }
                 try {
                     const img = await loadImage(url);
                     framesRef.current[i] = img;
@@ -112,7 +109,7 @@ export default function Home() {
                     success = true;
                     break; 
                 } catch (error) {
-                    // console.error(error);
+                    // Try next suffix
                 }
             }
             if (success) {
@@ -123,8 +120,8 @@ export default function Home() {
         if (loadedCount === 0) {
             setLoadingError("Critical asset loading failed. A 404 or CORS error may have occurred.");
             setFallback(true);
-        } else if (loadedCount < TOTAL_FRAMES) {
-             // Handle partial load if necessary, but we are displaying the animation anyway.
+        } else {
+             // Fill in missing frames with the previous one
              for(let i=0; i < TOTAL_FRAMES; i++) {
                 if(!framesRef.current[i] && i > 0) {
                     framesRef.current[i] = framesRef.current[i-1];
@@ -139,7 +136,7 @@ export default function Home() {
   }, [isMounted]);
 
   useEffect(() => {
-    if (!isMounted || fallback || isLoading) return;
+    if (!isMounted || isLoading) return;
 
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
@@ -174,15 +171,9 @@ export default function Home() {
     }, mainRef);
 
     return () => ctx.revert();
-  }, [isMounted, fallback, isLoading]);
+  }, [isMounted, isLoading]);
 
   if (!isMounted) {
-    return null;
-  }
-  
-  if (isLoading) {
-    // You can return a loading spinner or a blank screen here
-    // For now, we return null to show content immediately as requested previously
     return null;
   }
 
