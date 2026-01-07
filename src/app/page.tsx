@@ -180,7 +180,7 @@ export default function Home() {
 
   return (
     <div ref={mainRef} className="bg-background text-foreground" suppressHydrationWarning>
-       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center mix-blend-difference">
+      <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center mix-blend-difference">
         <h1 className="font-headline text-3xl text-foreground">DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
