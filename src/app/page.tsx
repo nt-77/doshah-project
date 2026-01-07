@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ChessGame from "@/components/chess-game";
@@ -189,17 +190,18 @@ export default function Home() {
 
   return (
     <div ref={mainRef} className="bg-background text-foreground" suppressHydrationWarning>
+      {isMounted && loadingError && createPortal(
+        <div key="error-overlay" className="fixed top-20 left-1/2 -translate-x-1/2 w-auto max-w-lg z-50 bg-destructive text-destructive-foreground p-4 rounded-md shadow-lg">
+          <h3 className="font-bold">Asset Load Error</h3>
+          <p>{loadingError}</p>
+        </div>,
+        document.body
+      )}
+
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center mix-blend-difference">
         <h1 className="font-headline text-3xl text-foreground">DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
-      
-      {loadingError && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 w-auto max-w-lg z-50 bg-destructive text-destructive-foreground p-4 rounded-md shadow-lg">
-            <h3 className="font-bold">Asset Load Error</h3>
-            <p>{loadingError}</p>
-        </div>
-      )}
 
       <div className="animation-container h-screen w-screen relative">
         {fallback ? (
