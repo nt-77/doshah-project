@@ -5,12 +5,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ChessGame from "@/components/chess-game";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Terminal } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const TOTAL_FRAMES = 192;
 const CDN_URL = "https://cdn.jsdelivr.net/gh/nt-77/doshah-assets/";
 const FRAME_DIGITS = 3;
+const PRELOAD_THRESHOLD = 10; // Load 10 frames before showing the site
+const LOAD_TIMEOUT_MS = 3000; // 3 seconds
 
 const getFrameUrl = (frame: number) => {
   return `${CDN_URL}frame_${String(frame).padStart(FRAME_DIGITS, "0")}.webp`;
@@ -57,54 +61,94 @@ const sectionsContent = [
 export default function Home() {
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [loadingError, setLoadingError] = useState<string | null>(null);
+  const [fallback, setFallback] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const frameCount = TOTAL_FRAMES;
     const frames: HTMLImageElement[] = [];
+    let loadedCount = 0;
+
+    const cleanupTimeout = () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+
+    timeoutRef.current = setTimeout(() => {
+      if (!isLoaded) {
+        setFallback(true);
+        setIsLoaded(true);
+      }
+    }, LOAD_TIMEOUT_MS);
 
     const preloadImages = () => {
-      let loadedCount = 0;
       for (let i = 1; i <= frameCount; i++) {
         const img = new Image();
         img.src = getFrameUrl(i);
         frames.push(img);
+        
         img.onload = () => {
           loadedCount++;
+          console.log(`Loaded frame ${i} of ${TOTAL_FRAMES}`);
           const progress = (loadedCount / frameCount) * 100;
           setLoadingProgress(progress);
-          if (progress >= 50 && !isLoaded) {
+          if (loadedCount >= PRELOAD_THRESHOLD && !isLoaded) {
+            cleanupTimeout();
             setIsLoaded(true);
           }
+        };
+
+        img.onerror = () => {
+          if (isLoaded) return;
+          cleanupTimeout();
+          setLoadingError("Error loading animation assets. A 404 or CORS error may have occurred. Displaying fallback.");
+          setFallback(true);
+          setIsLoaded(true);
         };
       }
     };
 
     preloadImages();
+    
+    return () => cleanupTimeout();
+  }, [isLoaded]);
+
+  useEffect(() => {
+    if (!isLoaded || fallback) return;
 
     const ctx = gsap.context(() => {
-      if (!isLoaded) return;
-
       const canvas = canvasRef.current;
       if (!canvas) return;
 
       const context = canvas.getContext("2d");
       canvas.width = 1920;
       canvas.height = 1080;
+      
+      const frames: HTMLImageElement[] = [];
+      for (let i = 1; i <= TOTAL_FRAMES; i++) {
+        const img = new Image();
+        img.src = getFrameUrl(i);
+        frames.push(img);
+      }
+      
+      frames[0].onload = render;
 
-      const render = () => {
+      const sequence = { frame: 0 };
+
+      function render() {
         if (context && frames[sequence.frame]) {
           context.clearRect(0, 0, canvas.width, canvas.height);
           context.drawImage(frames[sequence.frame], 0, 0, canvas.width, canvas.height);
         }
-      };
-
-      const sequence = { frame: 0 };
-      render();
+      }
 
       gsap.to(sequence, {
-        frame: frameCount - 1,
+        frame: TOTAL_FRAMES - 1,
         snap: "frame",
         ease: "none",
         scrollTrigger: {
@@ -121,12 +165,12 @@ export default function Home() {
     }, mainRef);
 
     return () => ctx.revert();
-  }, [isLoaded]);
+  }, [isLoaded, fallback]);
 
   if (!isLoaded) {
     return (
-      <div className="w-full h-screen bg-black flex flex-col justify-center items-center">
-        <div className="w-1/2 max-w-md">
+      <div className="w-full h-screen bg-black flex flex-col justify-center items-center p-4">
+        <div className="w-full max-w-md">
           <Progress value={loadingProgress} className="[&>div]:bg-primary" />
           <p className="text-center text-foreground mt-4">Loading Experience... {Math.round(loadingProgress)}%</p>
         </div>
@@ -141,8 +185,26 @@ export default function Home() {
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
 
+      {loadingError && (
+        <Alert variant="destructive" className="fixed top-20 left-1/2 -translate-x-1/2 w-auto max-w-lg z-50">
+          <Terminal className="h-4 w-4" />
+          <AlertTitle>Asset Load Error</AlertTitle>
+          <AlertDescription>
+            {loadingError}
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="animation-container h-screen w-screen relative">
-        <canvas ref={canvasRef} className="h-full w-full object-contain" />
+        {fallback ? (
+          <div className="w-full h-full flex items-center justify-center bg-black">
+              <svg width="200" height="200" viewBox="0 0 100 100" fill="#941100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 0C32.1 0 17.5 14.6 17.5 32.5C17.5 40.7 21.1 48.1 27 53.8L12.5 95H87.5L73 53.8C78.9 48.1 82.5 40.7 82.5 32.5C82.5 14.6 67.9 0 50 0ZM50 7.5C54.1 7.5 57.5 10.9 57.5 15C57.5 19.1 54.1 22.5 50 22.5C45.9 22.5 42.5 19.1 42.5 15C42.5 10.9 45.9 7.5 50 7.5ZM25 32.5C25 18.4 36.2 7.5 50 7.5V57.5C36.2 57.5 25 46.6 25 32.5ZM75 32.5C75 46.6 63.8 57.5 50 57.5V7.5C63.8 7.5 75 18.4 75 32.5Z" />
+              </svg>
+          </div>
+        ) : (
+          <canvas ref={canvasRef} className="h-full w-full object-contain" />
+        )}
       </div>
 
       <div className="relative">
