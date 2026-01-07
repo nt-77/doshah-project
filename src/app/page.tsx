@@ -12,8 +12,6 @@ gsap.registerPlugin(ScrollTrigger);
 const TOTAL_FRAMES = 192;
 const CDN_URL = "https://cdn.jsdelivr.net/gh/nt-77/doshah-assets@main/";
 const FRAME_DIGITS = 3;
-const PRELOAD_THRESHOLD = 10; // Load 10 frames before showing the site
-const LOAD_TIMEOUT_MS = 3000; // 3 seconds
 
 const getFrameUrl = (frame: number) => {
   const fileName = `frame_${String(frame).padStart(FRAME_DIGITS, "0")}_delay-0.042s.webp`;
@@ -59,13 +57,10 @@ const sectionsContent = [
 ];
 
 export default function Home() {
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
   const [loadingError, setLoadingError] = useState<string | null>(null);
   const [fallback, setFallback] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const framesRef = useRef<HTMLImageElement[]>([]);
 
@@ -84,26 +79,7 @@ export default function Home() {
     canvas.height = 1080;
 
     const frameCount = TOTAL_FRAMES;
-    let loadedCount = 0;
-    let failedCount = 0;
-    let firstFrameDrawn = false;
     let lastSuccessfulFrame: HTMLImageElement | null = null;
-
-    const cleanupTimeout = () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
-    };
-
-    timeoutRef.current = setTimeout(() => {
-      if (!isLoaded) {
-        console.log("Loading timed out. Activating fallback.");
-        setLoadingError("Loading timed out. Displaying fallback content.");
-        setFallback(true);
-        setIsLoaded(true);
-      }
-    }, LOAD_TIMEOUT_MS);
 
     const preloadImages = () => {
       for (let i = 0; i < frameCount; i++) {
@@ -120,27 +96,13 @@ export default function Home() {
         img.onload = () => {
           framesRef.current[i] = img;
           lastSuccessfulFrame = img;
-          loadedCount++;
           
-          if (loadedCount === 1) { // First successful load
+          if (i === 0) { // First successful load
               setLoadingError(null);
-              if (context && !firstFrameDrawn) {
+              if (context) {
                   context.drawImage(img, 0, 0, canvas.width, canvas.height);
-                  firstFrameDrawn = true;
               }
           }
-
-          const progress = ((loadedCount + failedCount) / frameCount) * 100;
-          setLoadingProgress(progress);
-
-          if (loadedCount >= PRELOAD_THRESHOLD && !isLoaded) {
-            cleanupTimeout();
-            setIsLoaded(true);
-          }
-           if (loadedCount + failedCount === frameCount && !isLoaded) {
-            cleanupTimeout();
-            setIsLoaded(true);
-           }
         };
 
         img.onerror = () => {
@@ -149,40 +111,22 @@ export default function Home() {
           if (lastSuccessfulFrame) {
             framesRef.current[i] = lastSuccessfulFrame;
           }
-          failedCount++;
-          const progress = ((loadedCount + failedCount) / frameCount) * 100;
-          setLoadingProgress(progress);
 
           if (i === 0) { // If first frame fails, go to fallback immediately
-            if (isLoaded) return;
-            cleanupTimeout();
             setLoadingError("Critical asset (frame 0) failed to load. A 404 or CORS error may have occurred.");
             setFallback(true);
-            setIsLoaded(true);
             return;
-          }
-
-          if(failedCount === frameCount && !isLoaded){
-             if (isLoaded) return;
-             cleanupTimeout();
-             setLoadingError("Error loading all animation assets. A 404 or CORS error may have occurred. Displaying fallback.");
-             setFallback(true);
-             setIsLoaded(true);
-          } else if (loadedCount + failedCount === frameCount && !isLoaded) {
-             cleanupTimeout();
-             setIsLoaded(true);
           }
         };
       }
     };
 
     preloadImages();
-    
-    return () => cleanupTimeout();
+
   }, [isMounted]);
 
   useEffect(() => {
-    if (!isLoaded || fallback || !isMounted) return;
+    if (!isMounted || fallback) return;
 
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
@@ -217,21 +161,10 @@ export default function Home() {
     }, mainRef);
 
     return () => ctx.revert();
-  }, [isLoaded, fallback, isMounted]);
+  }, [isMounted, fallback]);
 
   if (!isMounted) {
     return null;
-  }
-
-  if (!isLoaded) {
-    return (
-      <div className="w-full h-screen bg-black flex flex-col justify-center items-center p-4">
-        <div className="w-full max-w-md">
-          <Progress value={loadingProgress} className="[&>div]:bg-primary" />
-          <p className="text-center text-foreground mt-4">Loading Experience... {Math.round(loadingProgress)}%</p>
-        </div>
-      </div>
-    );
   }
 
   return (
