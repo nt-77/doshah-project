@@ -4,7 +4,6 @@ import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ChessGame from "@/components/chess-game";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,9 +12,12 @@ const TOTAL_FRAMES = 192;
 const CDN_URL = "https://cdn.jsdelivr.net/gh/nt-77/doshah-assets@main/";
 const FRAME_DIGITS = 3;
 
-const getFrameUrl = (frame: number) => {
-  const fileName = `frame_${String(frame).padStart(FRAME_DIGITS, "0")}_delay-0.042s.webp`;
-  return `${CDN_URL}${fileName}?v=1`;
+const getFrameUrl = (frame: number, suffix: string) => {
+  const paddedFrame = String(frame).padStart(FRAME_DIGITS, "0");
+  if (suffix === 'none') {
+    return `${CDN_URL}frame_${paddedFrame}.webp?v=1`;
+  }
+  return `${CDN_URL}frame_${paddedFrame}_delay-${suffix}.webp?v=1`;
 };
 
 const sectionsContent = [
@@ -63,6 +65,7 @@ export default function Home() {
   const mainRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const framesRef = useRef<HTMLImageElement[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     setIsMounted(true);
@@ -75,50 +78,60 @@ export default function Home() {
     if (!canvas) return;
 
     const context = canvas.getContext("2d");
+    if (!context) return;
     canvas.width = 1920;
     canvas.height = 1080;
 
-    const frameCount = TOTAL_FRAMES;
-    let lastSuccessfulFrame: HTMLImageElement | null = null;
-
-    const preloadImages = () => {
-      for (let i = 0; i < frameCount; i++) {
-        const url = getFrameUrl(i);
+    const loadImage = (url: string): Promise<HTMLImageElement> => {
+      return new Promise((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
-
-        if (i === 0) {
-            console.log('Attempting to load first frame:', url);
-        }
-
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(`Failed to load ${url}`));
         img.src = url;
-        
-        img.onload = () => {
-          framesRef.current[i] = img;
-          lastSuccessfulFrame = img;
-          
-          if (i === 0) { // First successful load
-              setLoadingError(null);
-              if (context) {
-                  context.drawImage(img, 0, 0, canvas.width, canvas.height);
-              }
-          }
-        };
+      });
+    };
 
-        img.onerror = () => {
-          console.error(`Failed to load frame ${i}`);
-          // Use the last successful frame as a fallback
-          if (lastSuccessfulFrame) {
-            framesRef.current[i] = lastSuccessfulFrame;
-          }
+    const preloadImages = async () => {
+        const suffixesToTry = ['0.042s', '0.041s', 'none'];
+        let loadedCount = 0;
 
-          if (i === 0) { // If first frame fails, go to fallback immediately
-            setLoadingError("Critical asset (frame 0) failed to load. A 404 or CORS error may have occurred.");
+        for (let i = 0; i < TOTAL_FRAMES; i++) {
+            let success = false;
+            for (const suffix of suffixesToTry) {
+                const url = getFrameUrl(i, suffix);
+                if (i === 0 && suffix === '0.042s') {
+                    console.log('Attempting to load first frame:', url);
+                }
+                try {
+                    const img = await loadImage(url);
+                    framesRef.current[i] = img;
+                    if (i === 0) {
+                        context.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    }
+                    success = true;
+                    break; 
+                } catch (error) {
+                    // console.error(error);
+                }
+            }
+            if (success) {
+                loadedCount++;
+            }
+        }
+        console.log(`Successfully loaded ${loadedCount}/${TOTAL_FRAMES} frames.`);
+        if (loadedCount === 0) {
+            setLoadingError("Critical asset loading failed. A 404 or CORS error may have occurred.");
             setFallback(true);
-            return;
-          }
-        };
-      }
+        } else if (loadedCount < TOTAL_FRAMES) {
+             // Handle partial load if necessary, but we are displaying the animation anyway.
+             for(let i=0; i < TOTAL_FRAMES; i++) {
+                if(!framesRef.current[i] && i > 0) {
+                    framesRef.current[i] = framesRef.current[i-1];
+                }
+            }
+        }
+        setIsLoading(false);
     };
 
     preloadImages();
@@ -126,7 +139,7 @@ export default function Home() {
   }, [isMounted]);
 
   useEffect(() => {
-    if (!isMounted || fallback) return;
+    if (!isMounted || fallback || isLoading) return;
 
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
@@ -161,9 +174,15 @@ export default function Home() {
     }, mainRef);
 
     return () => ctx.revert();
-  }, [isMounted, fallback]);
+  }, [isMounted, fallback, isLoading]);
 
   if (!isMounted) {
+    return null;
+  }
+  
+  if (isLoading) {
+    // You can return a loading spinner or a blank screen here
+    // For now, we return null to show content immediately as requested previously
     return null;
   }
 
