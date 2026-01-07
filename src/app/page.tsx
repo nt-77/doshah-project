@@ -77,16 +77,17 @@ export default function Home() {
     if (!isMounted) return;
 
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
-    if (canvas) {
-      canvas.width = 1920;
-      canvas.height = 1080;
-    }
+    if (!canvas) return;
+
+    const context = canvas.getContext("2d");
+    canvas.width = 1920;
+    canvas.height = 1080;
 
     const frameCount = TOTAL_FRAMES;
     let loadedCount = 0;
     let failedCount = 0;
     let firstFrameDrawn = false;
+    let lastSuccessfulFrame: HTMLImageElement | null = null;
 
     const cleanupTimeout = () => {
       if (timeoutRef.current) {
@@ -106,45 +107,69 @@ export default function Home() {
 
     const preloadImages = () => {
       for (let i = 0; i < frameCount; i++) {
-        const url = `https://cdn.jsdelivr.net/gh/nt-77/doshah-assets@main/frame_${String(i).padStart(3, '0')}_delay-0.042s.webp`;
+        const url = getFrameUrl(i);
         const img = new Image();
-        img.crossOrigin = 'anonymous'; // Set crossOrigin BEFORE src
-        
+        img.crossOrigin = 'anonymous';
+
         if (i === 0) {
-            console.log('Attempting to load:', url);
+            console.log('Attempting to load first frame:', url);
         }
 
         img.src = url;
-        framesRef.current[i] = img;
         
         img.onload = () => {
+          framesRef.current[i] = img;
+          lastSuccessfulFrame = img;
           loadedCount++;
+          
           if (loadedCount === 1) { // First successful load
-              setLoadingError(null); // Clear any potential errors
+              setLoadingError(null);
               if (context && !firstFrameDrawn) {
                   context.drawImage(img, 0, 0, canvas.width, canvas.height);
                   firstFrameDrawn = true;
               }
           }
 
-          console.log(`Loaded frame ${i + 1} of ${TOTAL_FRAMES}`);
-          const progress = (loadedCount / frameCount) * 100;
+          const progress = ((loadedCount + failedCount) / frameCount) * 100;
           setLoadingProgress(progress);
 
           if (loadedCount >= PRELOAD_THRESHOLD && !isLoaded) {
             cleanupTimeout();
             setIsLoaded(true);
           }
+           if (loadedCount + failedCount === frameCount && !isLoaded) {
+            cleanupTimeout();
+            setIsLoaded(true);
+           }
         };
 
         img.onerror = () => {
-          failedCount++;
           console.error(`Failed to load frame ${i}`);
+          // Use the last successful frame as a fallback
+          if (lastSuccessfulFrame) {
+            framesRef.current[i] = lastSuccessfulFrame;
+          }
+          failedCount++;
+          const progress = ((loadedCount + failedCount) / frameCount) * 100;
+          setLoadingProgress(progress);
+
+          if (i === 0) { // If first frame fails, go to fallback immediately
+            if (isLoaded) return;
+            cleanupTimeout();
+            setLoadingError("Critical asset (frame 0) failed to load. A 404 or CORS error may have occurred.");
+            setFallback(true);
+            setIsLoaded(true);
+            return;
+          }
+
           if(failedCount === frameCount && !isLoaded){
              if (isLoaded) return;
              cleanupTimeout();
              setLoadingError("Error loading all animation assets. A 404 or CORS error may have occurred. Displaying fallback.");
              setFallback(true);
+             setIsLoaded(true);
+          } else if (loadedCount + failedCount === frameCount && !isLoaded) {
+             cleanupTimeout();
              setIsLoaded(true);
           }
         };
@@ -154,7 +179,7 @@ export default function Home() {
     preloadImages();
     
     return () => cleanupTimeout();
-  }, [isMounted, isLoaded]);
+  }, [isMounted]);
 
   useEffect(() => {
     if (!isLoaded || fallback || !isMounted) return;
@@ -167,9 +192,10 @@ export default function Home() {
       const sequence = { frame: 0 };
       
       function render() {
-        if (context && framesRef.current[sequence.frame]) {
+        const currentFrameImage = framesRef.current[sequence.frame];
+        if (context && currentFrameImage && currentFrameImage.complete) {
           context.clearRect(0, 0, canvas.width, canvas.height);
-          context.drawImage(framesRef.current[sequence.frame], 0, 0, canvas.width, canvas.height);
+          context.drawImage(currentFrameImage, 0, 0, canvas.width, canvas.height);
         }
       }
 
