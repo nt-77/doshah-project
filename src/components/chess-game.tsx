@@ -54,18 +54,17 @@ export default function ChessGame() {
   return (
     <div
       style={{
-        transform: "perspective(1000px) rotateX(25deg)",
         width: "100%",
-        maxWidth: "500px",
+        maxWidth: "600px",
       }}
-      className="shadow-2xl rounded-lg overflow-hidden border-4 border-primary"
+      className="shadow-2xl rounded-lg overflow-hidden border-4 border-black"
     >
       <Chessboard
         position={fen}
         onPieceDrop={onDrop}
-        boardWidth={500}
+        boardWidth={600}
         customBoardTheme={{
-          darkSquare: "#8B0000",
+          darkSquare: "#941100",
           lightSquare: "#F5F5DC",
         }}
         customPieces={{
