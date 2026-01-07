@@ -107,26 +107,23 @@ export default function Home() {
                         context.drawImage(img, 0, 0, canvas.width, canvas.height);
                     }
                     success = true;
-                    break; 
+                    loadedCount++;
+                    console.log(`Loaded frame ${i} of ${TOTAL_FRAMES-1}`);
+                    break;
                 } catch (error) {
                     // Try next suffix
                 }
             }
-            if (success) {
-                loadedCount++;
+             if (!success) {
+                if (i > 0 && framesRef.current[i-1]) {
+                    framesRef.current[i] = framesRef.current[i-1];
+                }
             }
         }
         console.log(`Successfully loaded ${loadedCount}/${TOTAL_FRAMES} frames.`);
         if (loadedCount === 0) {
             setLoadingError("Critical asset loading failed. A 404 or CORS error may have occurred.");
             setFallback(true);
-        } else {
-             // Fill in missing frames with the previous one
-             for(let i=0; i < TOTAL_FRAMES; i++) {
-                if(!framesRef.current[i] && i > 0) {
-                    framesRef.current[i] = framesRef.current[i-1];
-                }
-            }
         }
         setIsLoading(false);
     };
@@ -138,6 +135,7 @@ export default function Home() {
   useEffect(() => {
     if (!isMounted || isLoading) return;
 
+    // Hard Reset logic for GSAP
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -158,15 +156,20 @@ export default function Home() {
         snap: "frame",
         ease: "none",
         scrollTrigger: {
-          trigger: mainRef.current,
+          trigger: ".scroll-container",
           start: "top top",
           end: "bottom bottom",
           scrub: 1,
-          pin: ".animation-container",
-          pinSpacing: true,
+          onUpdate: (self) => {
+            console.log('Scroll Progress:', self.progress);
+            render();
+          },
         },
-        onUpdate: render,
       });
+      
+      setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 500);
 
     }, mainRef);
 
@@ -192,19 +195,22 @@ export default function Home() {
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
 
-      <div className="animation-container h-screen w-screen relative">
-        {fallback ? (
-          <div className="w-full h-full flex items-center justify-center bg-black">
-              <svg width="200" height="200" viewBox="0 0 100 100" fill="#941100" xmlns="http://www.w3.org/2000/svg">
-                <path d="M50 0C32.1 0 17.5 14.6 17.5 32.5C17.5 40.7 21.1 48.1 27 53.8L12.5 95H87.5L73 53.8C78.9 48.1 82.5 40.7 82.5 32.5C82.5 14.6 67.9 0 50 0ZM50 7.5C54.1 7.5 57.5 10.9 57.5 15C57.5 19.1 54.1 22.5 50 22.5C45.9 22.5 42.5 19.1 42.5 15C42.5 10.9 45.9 7.5 50 7.5ZM25 32.5C25 18.4 36.2 7.5 50 7.5V57.5C36.2 57.5 25 46.6 25 32.5ZM75 32.5C75 46.6 63.8 57.5 50 57.5V7.5C63.8 7.5 75 18.4 75 32.5Z" />
-              </svg>
-          </div>
-        ) : (
-          <canvas ref={canvasRef} className="h-full w-full object-contain" />
-        )}
+      <div className="scroll-container h-[400vh] relative">
+        <div className="animation-container h-screen w-screen sticky top-0">
+          {fallback ? (
+            <div className="w-full h-full flex items-center justify-center bg-black">
+                <svg width="200" height="200" viewBox="0 0 100 100" fill="#941100" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M50 0C32.1 0 17.5 14.6 17.5 32.5C17.5 40.7 21.1 48.1 27 53.8L12.5 95H87.5L73 53.8C78.9 48.1 82.5 40.7 82.5 32.5C82.5 14.6 67.9 0 50 0ZM50 7.5C54.1 7.5 57.5 10.9 57.5 15C57.5 19.1 54.1 22.5 50 22.5C45.9 22.5 42.5 19.1 42.5 15C42.5 10.9 45.9 7.5 50 7.5ZM25 32.5C25 18.4 36.2 7.5 50 7.5V57.5C36.2 57.5 25 46.6 25 32.5ZM75 32.5C75 46.6 63.8 57.5 50 57.5V7.5C63.8 7.5 75 18.4 75 32.5Z" />
+                </svg>
+            </div>
+          ) : (
+            <canvas ref={canvasRef} className="h-full w-full object-contain" />
+          )}
+        </div>
       </div>
 
-      <div className="relative">
+
+      <div className="relative z-10 bg-background">
         {sectionsContent.map((section, index) => (
           <section
             key={index}
