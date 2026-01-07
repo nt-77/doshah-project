@@ -5,8 +5,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ChessGame from "@/components/chess-game";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -66,8 +64,15 @@ export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+
     const frameCount = TOTAL_FRAMES;
     const frames: HTMLImageElement[] = [];
     let loadedCount = 0;
@@ -116,10 +121,10 @@ export default function Home() {
     preloadImages();
     
     return () => cleanupTimeout();
-  }, [isLoaded]);
+  }, [isLoaded, isMounted]);
 
   useEffect(() => {
-    if (!isLoaded || fallback) return;
+    if (!isLoaded || fallback || !isMounted) return;
 
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
@@ -165,7 +170,11 @@ export default function Home() {
     }, mainRef);
 
     return () => ctx.revert();
-  }, [isLoaded, fallback]);
+  }, [isLoaded, fallback, isMounted]);
+
+  if (!isMounted) {
+    return null;
+  }
 
   if (!isLoaded) {
     return (
@@ -184,15 +193,12 @@ export default function Home() {
         <h1 className="font-headline text-3xl text-foreground">DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
-
+      
       {loadingError && (
-        <Alert variant="destructive" className="fixed top-20 left-1/2 -translate-x-1/2 w-auto max-w-lg z-50">
-          <Terminal className="h-4 w-4" />
-          <AlertTitle>Asset Load Error</AlertTitle>
-          <AlertDescription>
-            {loadingError}
-          </AlertDescription>
-        </Alert>
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 w-auto max-w-lg z-50 bg-destructive text-destructive-foreground p-4 rounded-md shadow-lg">
+            <h3 className="font-bold">Asset Load Error</h3>
+            <p>{loadingError}</p>
+        </div>
       )}
 
       <div className="animation-container h-screen w-screen relative">
