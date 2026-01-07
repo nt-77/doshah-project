@@ -16,7 +16,8 @@ const PRELOAD_THRESHOLD = 10; // Load 10 frames before showing the site
 const LOAD_TIMEOUT_MS = 3000; // 3 seconds
 
 const getFrameUrl = (frame: number) => {
-  return `${CDN_URL}frame_${String(frame).padStart(FRAME_DIGITS, "0")}_delay-0.042s.webp`;
+  const fileName = `frame_${String(frame).padStart(FRAME_DIGITS, "0")}_delay-0.042s.webp`;
+  return `${CDN_URL}${fileName}?v=1`;
 };
 
 const sectionsContent = [
@@ -91,10 +92,14 @@ export default function Home() {
         setIsLoaded(true);
       }
     }, LOAD_TIMEOUT_MS);
-
+    
     const preloadImages = () => {
+        const testUrl = getFrameUrl(0);
+        console.log('Testing first frame at:', testUrl);
+
       for (let i = 0; i < frameCount; i++) {
         const img = new Image();
+        img.crossOrigin = "anonymous";
         img.src = getFrameUrl(i);
         frames.push(img);
         
