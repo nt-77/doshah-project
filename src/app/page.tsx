@@ -133,10 +133,15 @@ export default function Home() {
     }
   }, [isMounted]);
 
-  const drawFrame = (frame: number) => {
+  const drawFrame = (frame: number, canDraw: boolean, isLocked: boolean) => {
     if (!canvasRef.current) return;
     const context = canvasRef.current.getContext("2d", { alpha: true });
     if (!context) return;
+    
+    if (!canDraw && !isLocked) {
+      context.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      return;
+    };
     
     const frameIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.floor(frame)));
     const currentFrameImage = framesRef.current[frameIndex];
@@ -197,7 +202,7 @@ export default function Home() {
 
   useEffect(() => {
     if (loadedCount > 0 && framesRef.current[0]) {
-      drawFrame(0);
+      // Initially draw nothing until scroll happens
     }
     if (loadedCount === TOTAL_FRAMES) {
         if(isLoading) {
@@ -213,6 +218,8 @@ export default function Home() {
     if (!canvas) return;
     
     let isLocked = false;
+    let canDraw = false;
+    const context = canvas.getContext("2d");
 
     const ctx = gsap.context(() => {
             
@@ -222,24 +229,29 @@ export default function Home() {
         end: "bottom bottom",
         scrub: 1.5,
         onUpdate: (self) => {
-          if (!canvas) return;
-
+          if (!canvas || !context) return;
+          
           // Immediate Blackout
           if (self.progress < 0.07) {
+            context.clearRect(0, 0, canvas.width, canvas.height);
             gsap.killTweensOf(canvas);
             canvas.style.opacity = '0';
           }
-          
+
           // Deep Reset
           if (self.progress < 0.02) {
+            canDraw = false;
             isLocked = false;
-            drawFrame(0);
+            drawFrame(0, canDraw, isLocked);
           }
-
+          
           // Gradual Materialize
-          if (self.progress >= 0.07) {
+          if (self.progress >= 0.10) {
+            if (!canDraw) {
+               canDraw = true;
+            }
             if (parseFloat(canvas.style.opacity) === 0) {
-              gsap.to(canvas, { opacity: 0.7, duration: 0.8, ease: 'power2.inOut' });
+              gsap.to(canvas, { opacity: 0.7, duration: 1.0, ease: 'power2.out' });
             }
           }
 
@@ -247,7 +259,7 @@ export default function Home() {
           if (self.progress >= 0.85) {
             isLocked = true;
           }
-
+          
           let frame;
           if (isLocked) {
              frame = TOTAL_FRAMES - 1;
@@ -255,7 +267,7 @@ export default function Home() {
              frame = self.progress * (TOTAL_FRAMES - 1);
           }
 
-          drawFrame(frame);
+          drawFrame(frame, canDraw, isLocked);
         },
       });
 
