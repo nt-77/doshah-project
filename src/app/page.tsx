@@ -211,8 +211,8 @@ export default function Home() {
     if (!isMounted || isLoading) return;
 
     const ctx = gsap.context(() => {
-
-      const animation = { frame: 0 };
+      
+      let maxProgress = 0;
       
       ScrollTrigger.create({
         trigger: mainRef.current,
@@ -220,13 +220,13 @@ export default function Home() {
         end: "bottom bottom",
         scrub: 1.5,
         onUpdate: (self) => {
-          if (self.direction === 1) {
-            const progress = self.progress;
-            const frame = Math.floor(progress * (TOTAL_FRAMES -1));
-            if (frame > animation.frame) {
-              animation.frame = frame;
-              drawFrame(animation.frame);
-            }
+          if (self.progress > maxProgress) {
+            maxProgress = self.progress;
+            const frame = Math.floor(self.progress * (TOTAL_FRAMES -1));
+            drawFrame(frame);
+          }
+          if (self.progress === 0) {
+            maxProgress = 0;
           }
         },
       });
