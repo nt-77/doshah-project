@@ -102,6 +102,10 @@ export default function Home() {
 
   useEffect(() => {
     setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
 
     const handleMouseMove = (event: MouseEvent) => {
         if(spotlightRef.current) {
@@ -127,7 +131,7 @@ export default function Home() {
     return () => {
         window.removeEventListener('mousemove', handleMouseMove);
     }
-  }, []);
+  }, [isMounted]);
 
   const drawFrame = (frame: number) => {
     if (!canvasRef.current) return;
