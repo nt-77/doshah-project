@@ -225,22 +225,19 @@ export default function Home() {
           let targetOpacity = 0;
           if (self.progress > 0.15) {
             targetOpacity = 0.7;
-          } else if (self.progress > 0.05) {
-            targetOpacity = gsap.utils.mapRange(0.05, 0.15, 0, 0.7, self.progress);
+          } else if (self.progress > 0.07) {
+            targetOpacity = gsap.utils.mapRange(0.07, 0.15, 0, 0.7, self.progress);
           }
           
           if (canvas) {
-            gsap.to(canvas, { opacity: targetOpacity, duration: 0.3, overwrite: 'auto' });
+            gsap.to(canvas, { opacity: targetOpacity, duration: 0.5, overwrite: 'auto' });
           }
           
-          // Master Reset
           if (self.progress < 0.02) {
             isLocked = false;
             drawFrame(0);
-            return;
           }
 
-          // Trigger Lock
           if (self.progress >= 0.85) {
             isLocked = true;
           }
