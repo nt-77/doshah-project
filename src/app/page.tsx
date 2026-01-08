@@ -83,43 +83,38 @@ export default function Home() {
     canvas.width = 1920;
     canvas.height = 1080;
 
-    const preloadImages = async () => {
+    const preloadImages = () => {
       for (let i = 0; i < TOTAL_FRAMES; i++) {
         const paddedFrame = i.toString().padStart(3, '0');
         const url1 = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
         const url2 = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
 
-        if (i < 5) {
-          console.log(`Attempting to load frame ${i}: ${url1}`);
-        }
-
-        const loadImage = (url: string): Promise<HTMLImageElement> =>
-          new Promise((resolve, reject) => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => resolve(img);
-            img.onerror = reject;
-            img.src = url;
-          });
-
-        try {
-          const img = await loadImage(url1);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = url1;
+        
+        img.onload = () => {
           framesRef.current[i] = img;
           setLoadedCount(prev => prev + 1);
-        } catch (error) {
-          try {
-            const img = await loadImage(url2);
-            framesRef.current[i] = img;
+        };
+
+        img.onerror = () => {
+          const fallbackImg = new Image();
+          fallbackImg.crossOrigin = 'anonymous';
+          fallbackImg.src = url2;
+          fallbackImg.onload = () => {
+            framesRef.current[i] = fallbackImg;
             setLoadedCount(prev => prev + 1);
-          } catch (error2) {
+          };
+          fallbackImg.onerror = () => {
              if (i > 0 && framesRef.current[i - 1]) {
                framesRef.current[i] = framesRef.current[i - 1];
              }
              console.error(`Failed to load frame ${i} from both URLs.`);
+             setLoadedCount(prev => prev + 1); // Still increment to not hang the loader
           }
-        }
+        };
       }
-      setIsLoading(false);
     };
 
     preloadImages();
@@ -128,6 +123,7 @@ export default function Home() {
 
   useEffect(() => {
     if (loadedCount === TOTAL_FRAMES) {
+        setIsLoading(false);
         drawFrame(0);
     }
   }, [loadedCount]);
@@ -170,14 +166,10 @@ export default function Home() {
   }
 
   return (
-    <div ref={mainRef} className="bg-transparent text-foreground" suppressHydrationWarning>
+    <div ref={mainRef} className="text-foreground" suppressHydrationWarning>
       
-      <div className="fixed top-0 left-0 w-screen h-screen pointer-events-none" style={{zIndex: 9999}}>
+      <div className="fixed top-0 left-0 w-screen h-screen pointer-events-none" style={{zIndex: 0}}>
           <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-full h-full object-cover" />
-      </div>
-
-      <div className="fixed top-2 left-2 bg-yellow-400 text-black p-2 z-50 rounded">
-        ANIMATION LOADED: {loadedCount}
       </div>
 
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center mix-blend-difference">

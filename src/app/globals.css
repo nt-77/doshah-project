@@ -4,14 +4,14 @@
 
 @layer base {
   :root {
-    --background: 0 0% 0%; /* Black */
+    --background: 4 90% 32%; /* Moroccan Red */
     --foreground: 60 56% 91%; /* Antique Cream #F5F5DC */
     --card: 0 0% 2%; 
     --card-foreground: 60 56% 91%;
     --popover: 0 0% 2%;
     --popover-foreground: 60 56% 91%;
-    --primary: 4 90% 32%; /* Moroccan Red #941100 -> HSL 4 89.6% 32.2% */
-    --primary-foreground: 60 56% 91%;
+    --primary: 60 56% 91%; /* Antique Cream */
+    --primary-foreground: 4 90% 32%;
     --secondary: 0 100% 15%;
     --secondary-foreground: 60 56% 91%;
     --muted: 0 100% 12%;
@@ -40,14 +40,14 @@
   }
 
   .dark {
-    --background: 0 0% 0%; /* Black */
+    --background: 4 90% 32%; /* Moroccan Red */
     --foreground: 60 56% 91%; /* Antique Cream #F5F5DC */
     --card: 0 0% 2%;
     --card-foreground: 60 56% 91%;
     --popover: 0 0% 2%;
     --popover-foreground: 60 56% 91%;
-    --primary: 4 90% 32%; /* Moroccan Red #941100 */
-    --primary-foreground: 60 56% 91%;
+    --primary: 60 56% 91%; /* Antique Cream */
+    --primary-foreground: 4 90% 32%;
     --secondary: 0 100% 15%;
     --secondary-foreground: 60 56% 91%;
     --muted: 0 100% 12%;
@@ -75,9 +75,9 @@
     @apply border-border;
   }
   body {
-    @apply bg-transparent text-foreground;
+    @apply bg-background text-foreground;
   }
   html, body, #__next {
-    @apply bg-transparent;
+    @apply bg-background;
   }
 }
