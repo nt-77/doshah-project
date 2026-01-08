@@ -211,23 +211,24 @@ export default function Home() {
     if (!isMounted || isLoading) return;
 
     const ctx = gsap.context(() => {
+
+      const animation = { frame: 0 };
       
-      const frameTimeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: mainRef.current,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1,
-        }
-      });
-      
-      frameTimeline.to({ frame: 0 }, {
-        frame: TOTAL_FRAMES - 1,
-        snap: "frame",
-        onUpdate: function() {
-            drawFrame(this.targets()[0].frame);
+      ScrollTrigger.create({
+        trigger: mainRef.current,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1.5,
+        onUpdate: (self) => {
+          if (self.direction === 1) {
+            const progress = self.progress;
+            const frame = Math.floor(progress * (TOTAL_FRAMES -1));
+            if (frame > animation.frame) {
+              animation.frame = frame;
+              drawFrame(animation.frame);
+            }
+          }
         },
-        ease: 'none',
       });
       
       gsap.to(canvasRef.current, {
@@ -419,3 +420,5 @@ export default function Home() {
 }
 
     
+
+  
