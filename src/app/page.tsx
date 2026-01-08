@@ -211,19 +211,44 @@ export default function Home() {
 
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section, index) => {
-        gsap.fromTo(
-          section.querySelector(".section-content"),
-          { opacity: 0, y: 50 },
+        const heading = section.querySelector<HTMLElement>(".section-heading");
+        const otherContent = section.querySelectorAll<HTMLElement>(".section-subtitle, .section-text");
+        
+        if (heading) {
+            const words = heading.querySelectorAll(".word-span");
+            gsap.fromTo(words, {
+                opacity: 0,
+                y: 20,
+                filter: "blur(5px)"
+            }, {
+                opacity: 1,
+                y: 0,
+                filter: "blur(0px)",
+                duration: 1,
+                ease: "power2.out",
+                stagger: 0.1,
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top center+=150",
+                    end: "center center",
+                    scrub: 1.5,
+                }
+            });
+        }
+        
+        gsap.fromTo(otherContent,
+          { opacity: 0, y: 30 },
           {
             opacity: 1,
             y: 0,
             duration: 1,
             ease: "power2.out",
+            stagger: 0.1,
             scrollTrigger: {
               trigger: section,
               start: "top center+=100",
-              end: "bottom center",
-              scrub: true,
+              end: "center center",
+              scrub: 1.5,
             },
           }
         );
@@ -270,14 +295,14 @@ export default function Home() {
                 key={index}
                 className="min-h-screen flex items-center justify-center p-8 md:p-16 story-section bg-transparent"
               >
-                <div className="max-w-3xl text-center section-content" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
-                  <h2 className="font-headline text-5xl md:text-7xl mb-4 text-primary" style={{ textShadow: '0 0 10px rgba(139, 0, 0, 0.3)'}}>
-                    {section.title}
+                <div className="max-w-3xl text-center" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+                  <h2 className="font-headline text-5xl md:text-7xl mb-4 text-primary section-heading" style={{ textShadow: '0 0 10px rgba(139, 0, 0, 0.3)'}}>
+                    {section.title.split(' ').map((word, i) => <span key={i} className="inline-block word-span">{word}&nbsp;</span>)}
                   </h2>
-                  <h3 className="text-xl md:text-2xl text-foreground/80 mb-6 font-body italic">
+                  <h3 className="text-xl md:text-2xl text-foreground/80 mb-6 font-body italic section-subtitle">
                     {section.subtitle}
                   </h3>
-                  <p className="text-lg text-foreground/90 font-body leading-relaxed">
+                  <p className="text-lg text-foreground/90 font-body leading-relaxed section-text">
                     {section.text}
                   </p>
                 </div>
@@ -303,3 +328,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
