@@ -134,16 +134,11 @@ export default function Home() {
     }
   }, [isMounted]);
 
-  const drawFrame = (frame: number, canDraw: boolean, isLocked: boolean) => {
+  const drawFrame = (frame: number) => {
     if (!canvasRef.current) return;
-    const context = canvasRef.current.getContext("2d", { alpha: true });
+    const context = canvasRef.current.getContext("2d");
     if (!context) return;
-    
-    if (!canDraw && !isLocked) {
-      context.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-      return;
-    };
-    
+        
     const frameIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.floor(frame)));
     const currentFrameImage = framesRef.current[frameIndex];
 
@@ -166,7 +161,7 @@ export default function Home() {
         for (let i = 0; i < TOTAL_FRAMES; i++) {
           const paddedFrame = i.toString().padStart(3, '0');
           const url = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
-          const fallbackUrl = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
+          const fallbackUrl = `${CDNURL}frame${paddedFrame}_delay-0.041s.webp`;
           
           const img = new Image();
           img.crossOrigin = 'anonymous';
@@ -216,7 +211,6 @@ export default function Home() {
     if (!canvas) return;
     
     let isLocked = false;
-    let canDraw = false;
     const context = canvas.getContext("2d");
 
     const ctx = gsap.context(() => {
@@ -228,51 +222,55 @@ export default function Home() {
         scrub: 1.5,
         onUpdate: (self) => {
           if (!canvas || !context) return;
-          const progress = self.progress;
           
-          // --- Reset Logic ---
-          if (progress < 0.02) {
-            isLocked = false;
-            canDraw = false;
-            context.clearRect(0, 0, canvas.width, canvas.height);
-            drawFrame(0, false, false);
-          } else if (progress > 0.05) {
-            canDraw = true;
+          if (self.progress < 0.02) {
+              isLocked = false;
+              if (context) {
+                  context.clearRect(0, 0, canvas.width, canvas.height);
+              }
+              drawFrame(0);
+              return;
           }
 
-          // --- Lock Logic ---
-          if (progress >= 0.85) {
+          if (self.progress >= 0.85) {
             isLocked = true;
           }
-          
-          // --- Animation Logic ---
+
           let frame;
           if (isLocked) {
             frame = TOTAL_FRAMES - 1;
           } else {
-            frame = progress * (TOTAL_FRAMES - 1);
+            frame = self.progress * (TOTAL_FRAMES - 1);
           }
-          drawFrame(frame, canDraw, isLocked);
-          
-          // --- Opacity Logic ---
-          let alpha = Math.min(0.7, Math.max(0, (progress - 0.05) / (0.20 - 0.05) * 0.7));
-          if(progress < 0.05) alpha = 0;
-          if(progress > 0.20) alpha = 0.7;
-          canvas.style.opacity = alpha.toString();
-
-          // --- Game Section Opacity ---
-          if(gameSectionRef.current){
-            let gameAlpha = 1;
-            if(progress < 0.95 && progress > 0.85) {
-                gameAlpha = (progress - 0.85) / (0.95 - 0.85);
-            } else if (progress <= 0.85) {
-                gameAlpha = 0;
-            }
-            gameSectionRef.current.style.opacity = gameAlpha.toString();
-          }
-
+          drawFrame(frame);
         },
       });
+
+      gsap.fromTo(canvas, 
+        { opacity: 0 }, 
+        { 
+          opacity: 0.7, 
+          scrollTrigger: {
+            trigger: mainRef.current,
+            start: "5% top",
+            end: "15% top",
+            scrub: true,
+          }
+        }
+      );
+      
+      gsap.fromTo(gameSectionRef.current, 
+        { opacity: 0 }, 
+        { 
+          opacity: 1, 
+          scrollTrigger: {
+            trigger: gameSectionRef.current,
+            start: "top 80%",
+            end: "top 60%",
+            scrub: true,
+          }
+        }
+      );
 
       gsap.to(progressRef.current, {
         scaleX: 1,
@@ -390,7 +388,7 @@ export default function Home() {
         }}
       />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none', transition: 'opacity 0.4s ease-out' }} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none' }} />
       <div
         className="fixed inset-0 z-[2] pointer-events-none"
         style={{
@@ -443,7 +441,5 @@ export default function Home() {
     </div>
   );
 }
-
-    
 
     
