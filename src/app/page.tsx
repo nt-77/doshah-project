@@ -290,9 +290,12 @@ export default function Home() {
                  Challenge the Kings.
               </p>
             </div>
-            <div className="relative">
+            <div className="relative w-full max-w-2xl">
               <ChessGame />
             </div>
+             <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full animate-pulse">
+                Pre-Order the Physical Set
+            </Button>
           </section>
       </div>
 
