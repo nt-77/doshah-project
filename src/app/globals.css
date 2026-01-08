@@ -75,6 +75,9 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-transparent text-foreground;
+  }
+  html, body, #__next {
+    @apply bg-transparent;
   }
 }

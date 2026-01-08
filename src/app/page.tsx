@@ -64,7 +64,7 @@ export default function Home() {
   const drawFrame = (frame: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", { alpha: true });
     if (!context) return;
     
     const currentFrameImage = framesRef.current[frame];
@@ -115,11 +115,9 @@ export default function Home() {
              if (i > 0 && framesRef.current[i - 1]) {
                framesRef.current[i] = framesRef.current[i - 1];
              }
+             console.error(`Failed to load frame ${i} from both URLs.`);
           }
         }
-         if (i === 0 && framesRef.current[0]) {
-             drawFrame(0);
-         }
       }
       setIsLoading(false);
     };
@@ -129,7 +127,7 @@ export default function Home() {
   }, [isMounted]);
 
   useEffect(() => {
-    if (loadedCount > 0 && framesRef.current[0]) {
+    if (loadedCount === TOTAL_FRAMES) {
         drawFrame(0);
     }
   }, [loadedCount]);
@@ -172,9 +170,9 @@ export default function Home() {
   }
 
   return (
-    <div ref={mainRef} className="bg-background text-foreground" suppressHydrationWarning>
+    <div ref={mainRef} className="bg-transparent text-foreground" suppressHydrationWarning>
       
-      <div className="fixed top-0 left-0 w-screen h-screen z-[-1] pointer-events-none">
+      <div className="fixed top-0 left-0 w-screen h-screen pointer-events-none" style={{zIndex: 9999}}>
           <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-full h-full object-cover" />
       </div>
 
@@ -187,8 +185,8 @@ export default function Home() {
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
       
-      <div className="relative">
-        <div className="relative z-10 content-container bg-transparent">
+      <div className="relative z-10">
+        <div className="relative content-container bg-transparent">
             {sectionsContent.map((section, index) => (
               <section
                 key={index}
