@@ -73,7 +73,8 @@ const Preloader = ({ isLoading, progress }: { isLoading: boolean; progress: numb
     <div
       ref={preloaderRef}
       className={cn(
-        "fixed inset-0 bg-black flex flex-col items-center justify-center z-[100] pointer-events-none"
+        "fixed inset-0 bg-black flex flex-col items-center justify-center z-[100] transition-opacity duration-500",
+        isLoading ? "opacity-100" : "opacity-0 pointer-events-none"
       )}
     >
       <h1 className="font-headline text-5xl md:text-7xl text-primary mb-8 animate-pulse">
@@ -90,6 +91,7 @@ const Preloader = ({ isLoading, progress }: { isLoading: boolean; progress: numb
 export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+  const storyContainerRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const framesRef = useRef<HTMLImageElement[]>([]);
   const [loadedCount, setLoadedCount] = useState(0);
@@ -100,15 +102,16 @@ export default function Home() {
   }, []);
 
   const drawFrame = (frame: number) => {
-    const canvas = canvasRef.current;
     if (!canvasRef.current) return;
-    const context = canvas!.getContext("2d", { alpha: true });
+    const context = canvasRef.current.getContext("2d", { alpha: true });
     if (!context) return;
     
-    const currentFrameImage = framesRef.current[frame];
+    const frameIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.floor(frame)));
+    const currentFrameImage = framesRef.current[frameIndex];
+
     if (currentFrameImage && currentFrameImage.complete) {
-      context.clearRect(0, 0, canvas!.width, canvas!.height);
-      context.drawImage(currentFrameImage, 0, 0, canvas!.width, canvas!.height);
+      context.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      context.drawImage(currentFrameImage, 0, 0, canvasRef.current.width, canvasRef.current.height);
     }
   };
 
@@ -159,9 +162,11 @@ export default function Home() {
   }, [isMounted]);
 
   useEffect(() => {
+    if (loadedCount > 0 && framesRef.current[0]) {
+      drawFrame(0);
+    }
     if (loadedCount === TOTAL_FRAMES) {
         if(isLoading) {
-            drawFrame(0);
             setTimeout(() => setIsLoading(false), 500); 
         }
     }
@@ -174,21 +179,19 @@ export default function Home() {
     const ctx = gsap.context(() => {
       const sequence = { frame: 0 };
       
-      gsap.to(sequence, {
-        frame: TOTAL_FRAMES - 1,
-        snap: "frame",
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".content-container",
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1,
-          onUpdate: (self) => {
-            if (framesRef.current.length > 0) {
-              drawFrame(sequence.frame);
-            }
-          },
+      ScrollTrigger.create({
+        trigger: storyContainerRef.current,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1,
+        pin: canvasRef.current,
+        pinSpacing: false,
+        onUpdate: (self) => {
+          const frame = self.progress * (TOTAL_FRAMES - 1);
+          drawFrame(frame);
         },
+        onLeave: () => drawFrame(TOTAL_FRAMES - 1),
+        onEnterBack: () => drawFrame(TOTAL_FRAMES - 1),
       });
       
       setTimeout(() => {
@@ -208,21 +211,19 @@ export default function Home() {
     <div ref={mainRef} className="text-foreground" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
 
-      <div className="fixed top-0 left-0 w-screen h-screen pointer-events-none" style={{zIndex: 0}}>
-          <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-full h-full object-cover" />
-      </div>
-
+      <canvas ref={canvasRef} className="w-screen h-screen object-cover" style={{ zIndex: 1, position: 'sticky', top: 0, left: 0 }} />
+      
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
-        <h1 className="font-headline text-3xl text-primary" style={{mixBlendMode: 'normal'}}>DoShah</h1>
+        <h1 className="font-headline text-3xl text-primary" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
       
       <div className="relative z-10">
-        <div className="relative content-container bg-transparent">
+        <div ref={storyContainerRef} className="relative content-container bg-transparent">
             {sectionsContent.map((section, index) => (
               <section
                 key={index}
-                className="min-h-[80vh] flex items-center justify-center p-8 md:p-16 bg-transparent"
+                className="min-h-screen flex items-center justify-center p-8 md:p-16 bg-transparent"
               >
                 <div className="max-w-3xl text-center" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                   <h2 className="font-headline text-5xl md:text-7xl mb-4">
@@ -237,24 +238,22 @@ export default function Home() {
                 </div>
               </section>
             ))}
-
-            <section
-              className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent"
-            >
-              <div className="text-center relative">
-                <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
-                  Strategic Masters at Your Service.
-                </h2>
-                <p className="text-lg text-foreground/60 mb-8" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
-                   Challenge the Kings.
-                </p>
-              </div>
-
-              <div className="relative">
-                <ChessGame />
-              </div>
-            </section>
         </div>
+        <section
+            className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-background relative"
+          >
+            <div className="text-center relative">
+              <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+                Strategic Masters at Your Service.
+              </h2>
+              <p className="text-lg text-foreground/60 mb-8" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+                 Challenge the Kings.
+              </p>
+            </div>
+            <div className="relative">
+              <ChessGame />
+            </div>
+          </section>
       </div>
 
     </div>
