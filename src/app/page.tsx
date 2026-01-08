@@ -177,17 +177,56 @@ export default function Home() {
     if (!isMounted || isLoading) return;
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: storyContainerRef.current,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 1,
-        onUpdate: (self) => {
-          const frame = self.progress * (TOTAL_FRAMES - 1);
-          drawFrame(frame);
+      
+      const frameTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: storyContainerRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1,
+        }
+      });
+      
+      frameTimeline.to({ frame: 0 }, {
+        frame: TOTAL_FRAMES - 1,
+        snap: "frame",
+        onUpdate: function() {
+            drawFrame(this.targets()[0].frame);
         },
-        onLeave: () => drawFrame(TOTAL_FRAMES - 1),
-        onEnterBack: () => drawFrame(TOTAL_FRAMES - 1),
+        ease: 'none',
+      });
+      
+      const canvasTimeline = gsap.timeline({
+          scrollTrigger: {
+              trigger: mainRef.current,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 1,
+          }
+      });
+
+      canvasTimeline
+          .to(canvasRef.current, { opacity: 1, duration: 0.1 }, 0)
+          .to(canvasRef.current, { opacity: 0.5, duration: 0.1 }, 0.95);
+
+      const sections = gsap.utils.toArray<HTMLElement>(".story-section");
+      sections.forEach((section) => {
+        gsap.fromTo(
+          section.querySelector(".section-content"),
+          { opacity: 0, y: 50 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: section,
+              start: "top center+=100",
+              end: "bottom center",
+              scrub: 1,
+            },
+          }
+        );
       });
       
       setTimeout(() => {
@@ -207,7 +246,7 @@ export default function Home() {
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
 
-      <div className="fixed inset-0 z-0 pointer-events-none">
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-0" ref={el => { if(el) gsap.set(el, { opacity: 0})}}>
           <canvas ref={canvasRef} className="w-full h-full object-cover" />
       </div>
       
@@ -221,9 +260,9 @@ export default function Home() {
             {sectionsContent.map((section, index) => (
               <section
                 key={index}
-                className="min-h-screen flex items-center justify-center p-8 md:p-16 bg-transparent"
+                className="min-h-screen flex items-center justify-center p-8 md:p-16 bg-transparent story-section"
               >
-                <div className="max-w-3xl text-center" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+                <div className="max-w-3xl text-center section-content" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                   <h2 className="font-headline text-5xl md:text-7xl mb-4">
                     {section.title}
                   </h2>
