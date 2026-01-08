@@ -222,21 +222,22 @@ export default function Home() {
         end: "bottom bottom",
         scrub: 1.5,
         onUpdate: (self) => {
-          if (self.progress === 0) {
-            maxProgress = 0;
-            drawFrame(0);
+          // Opacity Protection & Reset Logic
+          if (self.progress < 0.05) {
+            canvas.style.opacity = '0';
+            if (self.progress === 0) {
+              maxProgress = 0;
+              drawFrame(0);
+            }
+          } else {
+            canvas.style.opacity = '0.7';
           }
+
+          // Ratchet Logic
           if (self.progress > maxProgress) {
             maxProgress = self.progress;
             const frame = Math.floor(self.progress * (TOTAL_FRAMES -1));
             drawFrame(frame);
-          }
-          
-          // Opacity Protection
-          if (self.progress < 0.05) {
-            canvas.style.opacity = '0';
-          } else {
-            canvas.style.opacity = '0.7';
           }
         },
       });
@@ -358,7 +359,7 @@ export default function Home() {
         }}
       />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none', transition: 'opacity 0.4s ease-in-out'}} />
       <div
         className="fixed inset-0 z-[2] pointer-events-none"
         style={{
@@ -417,3 +418,6 @@ export default function Home() {
   
 
 
+
+
+    
