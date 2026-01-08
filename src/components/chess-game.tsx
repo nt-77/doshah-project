@@ -1,55 +1,29 @@
 
 "use client";
 
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { Chessboard } from "react-chessboard";
 import { Chess } from "chess.js";
 import type { Piece, Square } from "react-chessboard/dist/chessboard/types";
 import { Button } from "./ui/button";
 import "./custom-chess-theme.css";
-import { cn } from "@/lib/utils";
-
-const CheckmateOverlay = ({ onPlayAgain }: { onPlayAgain: () => void }) => {
-    return (
-        <div className="group absolute inset-0 bg-black/70 flex flex-col items-center justify-center z-20">
-            <h2 className="font-headline text-6xl text-primary" style={{ textShadow: '0 0 15px hsl(var(--primary))' }}>CHECKMATE.</h2>
-            <p className="text-xl text-yellow-200 mt-2 mb-8">The Crown is Yours.</p>
-            <Button
-                onClick={onPlayAgain}
-                variant="outline"
-                className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-transparent border-yellow-200/50 text-yellow-200 hover:bg-yellow-200 hover:text-black"
-            >
-                Play Again
-            </Button>
-        </div>
-    );
-};
 
 export default function ChessGame() {
   const game = useMemo(() => new Chess(), []);
   const [fen, setFen] = useState(game.fen());
   const [isClient, setIsClient] = useState(false);
   const [gameStatus, setGameStatus] = useState("White to Move");
-  const [showCheckmate, setShowCheckmate] = useState(false);
-
-  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const playSound = () => {
-    audioRef.current?.play().catch(e => console.error("Error playing sound:", e));
-  };
-  
   const updateStatus = useCallback(() => {
     let status = "";
     const turn = game.turn() === "w" ? "White" : "Black";
 
     if (game.isCheckmate()) {
       status = `Checkmate! ${turn === 'White' ? 'Black' : 'White'} wins.`;
-      setShowCheckmate(true);
-      playSound();
     } else if (game.isDraw()) {
       status = "Draw!";
     } else {
@@ -75,7 +49,6 @@ export default function ChessGame() {
     const move = possibleMoves[randomIndex];
     game.move(move.san);
     setFen(game.fen());
-    playSound();
     updateStatus();
   }
 
@@ -91,7 +64,6 @@ export default function ChessGame() {
       if (move === null) return false;
       
       setFen(game.fen());
-      playSound();
       updateStatus();
 
       if (!game.isGameOver()) {
@@ -107,7 +79,6 @@ export default function ChessGame() {
   function resetGame() {
     game.reset();
     setFen(game.fen());
-    setShowCheckmate(false);
     updateStatus();
   }
 
@@ -127,7 +98,6 @@ export default function ChessGame() {
           borderRadius: "8px",
         }}
       >
-        {showCheckmate && <CheckmateOverlay onPlayAgain={resetGame} />}
         <Chessboard
           position={fen}
           onPieceDrop={onDrop}
@@ -136,9 +106,9 @@ export default function ChessGame() {
             darkSquare: "#A52A2A", 
             lightSquare: "#F5DEB3", 
           }}
+          customPieces={undefined} 
           pieceTheme="merida"
         />
-        <audio ref={audioRef} src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/move-self.mp3" preload="auto" />
       </div>
        <div className="w-full max-w-lg flex justify-between items-center p-2 bg-card rounded-md shadow-inner">
          <p className="text-foreground font-semibold text-lg">{gameStatus}</p>
