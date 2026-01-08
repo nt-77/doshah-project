@@ -278,7 +278,7 @@ export default function Home() {
               </section>
             ))}
         </div>
-        <section className="min-h-screen bg-transparent flex flex-col items-center justify-center relative z-50">
+        <section className="min-h-screen bg-transparent flex flex-col items-center justify-center relative z-20">
           <div className="text-center mb-8">
             <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
               Strategic Masters at Your Service.
@@ -297,5 +297,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

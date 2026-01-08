@@ -104,7 +104,8 @@ export default function ChessGame() {
         ref={boardWrapperRef}
         className="w-full"
         style={{
-          border: "5px solid #8B0000"
+          border: "5px solid #8B0000",
+          boxShadow: '0 20px 50px rgba(0,0,0,0.5)'
         }}
       >
         <Chessboard
@@ -112,14 +113,14 @@ export default function ChessGame() {
           onPieceDrop={onDrop}
           boardWidth={boardWidth} 
           customBoardTheme={{
-            darkSquare: "#8B0000", 
-            lightSquare: "#F5F5DC", 
+            darkSquare: "rgba(139, 0, 0, 0.9)", 
+            lightSquare: "rgba(245, 245, 220, 0.9)",
           }}
           customPieces={undefined} 
           pieceTheme="merida"
         />
       </div>
-       <div className="w-full max-w-lg flex justify-between items-center p-2 bg-card rounded-md shadow-inner">
+       <div className="w-full max-w-lg flex justify-between items-center p-2 bg-card/80 rounded-md shadow-inner backdrop-blur-sm">
          <p className="text-foreground font-semibold text-lg">{gameStatus}</p>
          <Button onClick={resetGame} variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90">
            New Game
@@ -128,5 +129,3 @@ export default function ChessGame() {
     </div>
   );
 }
-
-    
