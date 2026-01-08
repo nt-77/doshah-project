@@ -45,8 +45,8 @@ const sectionsContent = [
       text: "As the board simplifies, precision is everything. We refine your digital presence, optimize every conversion path, and ensure your final push to market leadership is flawless. No stalemates, only checkmates.",
     },
     {
-      title: "A New Reign Begins",
-      subtitle: "The fall of one king is the rise of another.",
+      title: "Checkmate",
+      subtitle: "A new reign begins.",
       text: "The old ways are over. Your competitors' pieces are scattered. With DoShah as your strategic partner, you don't just win the game—you change it. A new era of leadership is here.",
     },
 ];
@@ -255,7 +255,7 @@ export default function Home() {
       });
       
        gsap.to(canvasRef.current, {
-        opacity: 0.7,
+        opacity: 1,
         scrollTrigger: {
           trigger: ".game-section",
           start: "top bottom",
@@ -281,7 +281,13 @@ export default function Home() {
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
+      <div
+        className="fixed inset-0 z-[2] pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, transparent 20%, rgba(0,0,0,0.8) 100%)',
+        }}
+      />
 
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
         <h1 className="font-headline text-3xl text-primary" style={{ textShadow: '0px 2px 10px rgba(139, 0, 0, 0.3)'}}>DoShah</h1>
@@ -328,5 +334,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
