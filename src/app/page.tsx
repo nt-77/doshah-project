@@ -177,15 +177,11 @@ export default function Home() {
     if (!isMounted || isLoading) return;
 
     const ctx = gsap.context(() => {
-      const sequence = { frame: 0 };
-      
       ScrollTrigger.create({
         trigger: storyContainerRef.current,
         start: "top top",
         end: "bottom bottom",
         scrub: 1,
-        pin: canvasRef.current,
-        pinSpacing: false,
         onUpdate: (self) => {
           const frame = self.progress * (TOTAL_FRAMES - 1);
           drawFrame(frame);
@@ -208,10 +204,12 @@ export default function Home() {
   }
 
   return (
-    <div ref={mainRef} className="text-foreground" suppressHydrationWarning>
+    <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
 
-      <canvas ref={canvasRef} className="w-screen h-screen object-cover" style={{ zIndex: 1, position: 'sticky', top: 0, left: 0 }} />
+      <div className="fixed inset-0 z-0 pointer-events-none">
+          <canvas ref={canvasRef} className="w-full h-full object-cover" />
+      </div>
       
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
         <h1 className="font-headline text-3xl text-primary" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>DoShah</h1>
