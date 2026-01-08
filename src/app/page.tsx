@@ -206,7 +206,7 @@ export default function Home() {
       });
 
       canvasTimeline
-          .to(canvasRef.current, { opacity: 1, duration: 0.1 }, 0)
+          .fromTo(canvasRef.current, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0)
           .to(canvasRef.current, { opacity: 0.5, duration: 0.1 }, 0.95);
 
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
@@ -246,7 +246,7 @@ export default function Home() {
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
 
-      <div className="fixed inset-0 z-0 pointer-events-none opacity-0" ref={el => { if(el) gsap.set(el, { opacity: 0})}}>
+      <div className="fixed inset-0 z-0 pointer-events-none">
           <canvas ref={canvasRef} className="w-full h-full object-cover" />
       </div>
       
