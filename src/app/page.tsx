@@ -94,6 +94,7 @@ export default function Home() {
   const mainRef = useRef<HTMLDivElement>(null);
   const storyContainerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const framesRef = useRef<HTMLImageElement[]>([]);
   const [loadedCount, setLoadedCount] = useState(0);
@@ -101,6 +102,31 @@ export default function Home() {
 
   useEffect(() => {
     setIsMounted(true);
+
+    const handleMouseMove = (event: MouseEvent) => {
+        if(spotlightRef.current) {
+            gsap.to(spotlightRef.current, {
+                x: event.clientX,
+                y: event.clientY,
+                duration: 0.5,
+                ease: 'power2.out'
+            });
+
+            if (spotlightRef.current.style.opacity !== '1') {
+                gsap.to(spotlightRef.current, {
+                    opacity: 1,
+                    duration: 1,
+                    ease: 'power2.out'
+                });
+            }
+        }
+    };
+    
+    window.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+        window.removeEventListener('mousemove', handleMouseMove);
+    }
   }, []);
 
   const drawFrame = (frame: number) => {
@@ -203,7 +229,7 @@ export default function Home() {
       gsap.to(canvasRef.current, {
         opacity: 1,
         scrollTrigger: {
-          trigger: ".story-section",
+          trigger: storyContainerRef.current,
           start: "top bottom",
           end: "top center",
           scrub: true,
@@ -313,11 +339,25 @@ export default function Home() {
         ref={progressRef} 
         className="fixed top-0 left-0 h-[2px] w-full z-[101] origin-left" 
         style={{ 
-          background: 'linear-gradient(90deg, #D4AF37, #F5DEB3)',
+          background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--foreground)))',
           transform: 'scaleX(0)'
         }} 
       />
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
+
+      <div 
+        ref={spotlightRef}
+        className="fixed w-[300px] h-[300px] rounded-full opacity-0"
+        style={{
+            background: 'rgba(139, 0, 0, 0.1)',
+            filter: 'blur(100px)',
+            pointerEvents: 'none',
+            zIndex: 3,
+            top: 0,
+            left: 0,
+            transform: 'translate(-50%, -50%)',
+        }}
+      />
       
       <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
       <div
@@ -372,3 +412,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
