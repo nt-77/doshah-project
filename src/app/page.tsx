@@ -10,16 +10,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 const TOTAL_FRAMES = 192;
 const CDN_URL = "https://raw.githubusercontent.com/nt-77/doshah-assets/main/";
-const FRAME_DIGITS = 3;
-
-const getFrameUrl = (frame: number, suffix: string) => {
-  const paddedFrame = String(frame).padStart(FRAME_DIGITS, "0");
-  if (suffix === 'none') {
-    return `${CDN_URL}frame_${paddedFrame}.webp`;
-  }
-  return `${CDN_URL}frame_${paddedFrame}_delay-${suffix}.webp`;
-};
-
 
 const sectionsContent = [
     {
@@ -60,7 +50,6 @@ const sectionsContent = [
 ];
 
 export default function Home() {
-  const [loadingError, setLoadingError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -73,8 +62,8 @@ export default function Home() {
   }, []);
 
   const drawFrame = (frame: number) => {
-    if (!canvasRef.current) return;
     const canvas = canvasRef.current;
+    if (!canvas) return;
     const context = canvas.getContext("2d");
     if (!context) return;
     
@@ -85,62 +74,66 @@ export default function Home() {
     }
   };
 
-
   useEffect(() => {
     if (!isMounted) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const context = canvas.getContext("2d");
-    if (!context) return;
     canvas.width = 1920;
     canvas.height = 1080;
 
     const preloadImages = async () => {
-        for (let i = 0; i < TOTAL_FRAMES; i++) {
-          const paddedFrame = String(i).padStart(3, '0');
-          const url1 = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
-          const url2 = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        const paddedFrame = i.toString().padStart(3, '0');
+        const url1 = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
+        const url2 = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
 
-          if(i < 5) {
-            console.log(`Attempting to load frame ${i}: ${url1}`);
-          }
+        if (i < 5) {
+          console.log(`Attempting to load frame ${i}: ${url1}`);
+        }
 
-          const loadImage = (url: string): Promise<HTMLImageElement> => 
-            new Promise((resolve, reject) => {
-              const img = new Image();
-              img.crossOrigin = 'anonymous';
-              img.onload = () => resolve(img);
-              img.onerror = reject;
-              img.src = url;
-            });
+        const loadImage = (url: string): Promise<HTMLImageElement> =>
+          new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = url;
+          });
 
+        try {
+          const img = await loadImage(url1);
+          framesRef.current[i] = img;
+          setLoadedCount(prev => prev + 1);
+        } catch (error) {
           try {
-            const img = await loadImage(url1);
+            const img = await loadImage(url2);
             framesRef.current[i] = img;
             setLoadedCount(prev => prev + 1);
-          } catch (error) {
-            try {
-              const img = await loadImage(url2);
-              framesRef.current[i] = img;
-              setLoadedCount(prev => prev + 1);
-            } catch (error2) {
-               if (i > 0 && framesRef.current[i - 1]) {
-                 framesRef.current[i] = framesRef.current[i - 1]; // Fallback to previous
-               }
-            }
+          } catch (error2) {
+             if (i > 0 && framesRef.current[i - 1]) {
+               framesRef.current[i] = framesRef.current[i - 1];
+             }
           }
-           if (i === 0 && framesRef.current[0]) {
-               drawFrame(0);
-           }
         }
-        setIsLoading(false);
+         if (i === 0 && framesRef.current[0]) {
+             drawFrame(0);
+         }
+      }
+      setIsLoading(false);
     };
 
     preloadImages();
 
   }, [isMounted]);
+
+  useEffect(() => {
+    if (loadedCount > 0 && framesRef.current[0]) {
+        drawFrame(0);
+    }
+  }, [loadedCount]);
+
 
   useEffect(() => {
     if (!isMounted || isLoading) return;
@@ -188,15 +181,6 @@ export default function Home() {
       <div className="fixed top-2 left-2 bg-yellow-400 text-black p-2 z-50 rounded">
         ANIMATION LOADED: {loadedCount}
       </div>
-
-
-      {isMounted && loadingError && createPortal(
-        <div key="error-overlay" className="fixed top-20 left-1/2 -translate-x-1/2 w-auto max-w-lg z-50 bg-destructive text-destructive-foreground p-4 rounded-md shadow-lg">
-          <h3 className="font-bold">Asset Load Error</h3>
-          <p>{loadingError}</p>
-        </div>,
-        document.body
-      )}
 
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center mix-blend-difference">
         <h1 className="font-headline text-3xl text-foreground">DoShah</h1>
