@@ -70,6 +70,20 @@ export default function Home() {
     setIsMounted(true);
   }, []);
 
+  const drawFrame = (frame: number) => {
+    if (!canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    
+    const currentFrameImage = framesRef.current[frame];
+    if (currentFrameImage && currentFrameImage.complete) {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(currentFrameImage, 0, 0, canvas.width, canvas.height);
+    }
+  };
+
+
   useEffect(() => {
     if (!isMounted) return;
 
@@ -81,47 +95,36 @@ export default function Home() {
     canvas.width = 1920;
     canvas.height = 1080;
 
-    const loadImage = (url: string): Promise<HTMLImageElement> => {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = (e) => reject(new Error(`Failed to load ${url}`));
-      });
-    };
-
     const preloadImages = async () => {
         const suffixesToTry = ['0.042s', '0.041s', 'none'];
-        let loadedCount = 0;
-
+        
         for (let i = 0; i < TOTAL_FRAMES; i++) {
-            let success = false;
-            for (const suffix of suffixesToTry) {
-                const url = getFrameUrl(i, suffix);
-                try {
-                    const img = await loadImage(url);
-                    framesRef.current[i] = img;
-                    if (i === 0) {
-                       if (context) {
-                          context.clearRect(0, 0, canvas.width, canvas.height);
-                          context.drawImage(img, 0, 0, canvas.width, canvas.height);
-                       }
-                    }
-                    success = true;
-                    loadedCount++;
-                    break;
-                } catch (error) {
-                    // Try next suffix
-                }
+          let success = false;
+          for (const suffix of suffixesToTry) {
+            const url = getFrameUrl(i, suffix);
+            try {
+              const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+                const image = new Image();
+                image.crossOrigin = 'anonymous';
+                image.onload = () => resolve(image);
+                image.onerror = (e) => reject(new Error(`Failed to load ${url}`));
+                image.src = url;
+              });
+              framesRef.current[i] = img;
+              if (i === 0) {
+                 drawFrame(0);
+              }
+              success = true;
+              break; 
+            } catch (error) {
+              // Try next suffix
             }
-             if (!success) {
-                if (i > 0 && framesRef.current[i-1]) {
-                    framesRef.current[i] = framesRef.current[i-1];
-                }
+          }
+          if (!success) {
+            if (i > 0 && framesRef.current[i - 1]) {
+              framesRef.current[i] = framesRef.current[i - 1];
             }
-        }
-        if (loadedCount === 0) {
-            setLoadingError("Critical asset loading failed. All frame variations returned errors.");
+          }
         }
         setIsLoading(false);
     };
@@ -134,20 +137,8 @@ export default function Home() {
     if (!isMounted || isLoading) return;
 
     const ctx = gsap.context(() => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const context = canvas.getContext("2d");
-
       const sequence = { frame: 0 };
       
-      function render() {
-        const currentFrameImage = framesRef.current[sequence.frame];
-        if (context && currentFrameImage && currentFrameImage.complete) {
-          context.clearRect(0, 0, canvas.width, canvas.height);
-          context.drawImage(currentFrameImage, 0, 0, canvas.width, canvas.height);
-        }
-      }
-
       gsap.to(sequence, {
         frame: TOTAL_FRAMES - 1,
         snap: "frame",
@@ -158,7 +149,7 @@ export default function Home() {
           end: "bottom bottom",
           scrub: 1,
           onUpdate: (self) => {
-            render();
+            drawFrame(sequence.frame);
           },
         },
       });
@@ -178,6 +169,16 @@ export default function Home() {
 
   return (
     <div ref={mainRef} className="bg-background text-foreground" suppressHydrationWarning>
+      
+      <div className="fixed top-0 left-0 w-screen h-screen z-[-1] pointer-events-none">
+          <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-full h-full object-cover" />
+      </div>
+
+      <div className="fixed top-2 left-2 bg-yellow-400 text-black p-2 z-50 rounded">
+        ANIMATION LOADED: {framesRef.current.length}
+      </div>
+
+
       {isMounted && loadingError && createPortal(
         <div key="error-overlay" className="fixed top-20 left-1/2 -translate-x-1/2 w-auto max-w-lg z-50 bg-destructive text-destructive-foreground p-4 rounded-md shadow-lg">
           <h3 className="font-bold">Asset Load Error</h3>
@@ -192,10 +193,6 @@ export default function Home() {
       </header>
       
       <div className="relative">
-        <div className="fixed top-0 left-0 w-full h-screen z-0 pointer-events-none">
-          <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-[1920px] h-[1080px] object-cover" />
-        </div>
-
         <div className="relative z-10 content-container bg-transparent">
             {sectionsContent.map((section, index) => (
               <section
