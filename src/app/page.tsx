@@ -199,16 +199,6 @@ export default function Home() {
         ease: 'none',
       });
       
-      const canvasTimeline = gsap.timeline({
-          scrollTrigger: {
-              trigger: storyContainerRef.current,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 1,
-          }
-      });
-
-      canvasTimeline.to(canvasRef.current, { opacity: 1, duration: 1 });
 
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section) => {
@@ -246,11 +236,11 @@ export default function Home() {
   return (
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
-
-      <div className="fixed inset-0 z-[-1] pointer-events-none">
-          <canvas ref={canvasRef} className="w-full h-full object-cover opacity-100" />
-      </div>
       
+      <div className="fixed inset-0 z-[-1]">
+        <canvas ref={canvasRef} className="w-full h-full object-cover" />
+      </div>
+
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
         <h1 className="font-headline text-3xl text-primary" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>

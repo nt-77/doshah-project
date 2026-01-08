@@ -87,4 +87,9 @@
   body.no-scroll {
     overflow: hidden;
   }
+  canvas {
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: none;
+  }
 }
