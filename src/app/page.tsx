@@ -248,8 +248,8 @@ export default function Home() {
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
 
-      <div className="fixed inset-0 z-0 pointer-events-none">
-          <canvas ref={canvasRef} className="w-full h-full object-cover" />
+      <div className="fixed inset-0 z-[-1] pointer-events-none">
+          <canvas ref={canvasRef} className="w-full h-full object-cover opacity-100" />
       </div>
       
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
@@ -278,24 +278,24 @@ export default function Home() {
               </section>
             ))}
         </div>
-        <section
-            className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent relative z-50"
-          >
-            <div className="text-center">
-              <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
-                Strategic Masters at Your Service.
-              </h2>
-              <p className="text-lg text-foreground/60 mb-8" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
-                 Challenge the Kings.
-              </p>
-            </div>
-            <ChessGame />
-            <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full animate-pulse">
-                Pre-Order the Physical Set
-            </Button>
-          </section>
+        <section className="min-h-screen bg-transparent flex flex-col items-center justify-center relative z-50">
+          <div className="text-center mb-8">
+            <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+              Strategic Masters at Your Service.
+            </h2>
+            <p className="text-lg text-foreground/60" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+                Challenge the Kings.
+            </p>
+          </div>
+          <ChessGame />
+          <Button size="lg" className="mt-8 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full animate-pulse">
+              Pre-Order the Physical Set
+          </Button>
+        </section>
       </div>
 
     </div>
   );
 }
+
+    

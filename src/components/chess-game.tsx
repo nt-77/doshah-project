@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Chessboard } from "react-chessboard";
 import { Chess } from "chess.js";
 import type { Piece, Square } from "react-chessboard/dist/chessboard/types";
@@ -12,10 +12,24 @@ export default function ChessGame() {
   const game = useMemo(() => new Chess(), []);
   const [fen, setFen] = useState(game.fen());
   const [isClient, setIsClient] = useState(false);
-  const [gameStatus, setGameStatus] = useState("White to Move");
+  const [gameStatus, setGameStatus] = useState("");
+
+  const boardWrapperRef = useRef<HTMLDivElement>(null);
+  const [boardWidth, setBoardWidth] = useState<number | undefined>(500);
 
   useEffect(() => {
     setIsClient(true);
+    
+    function handleResize() {
+        if (boardWrapperRef.current) {
+            setBoardWidth(boardWrapperRef.current.offsetWidth);
+        }
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize(); 
+
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const updateStatus = useCallback(() => {
@@ -37,14 +51,11 @@ export default function ChessGame() {
 
   useEffect(() => {
     updateStatus();
-    // Force piece render on state change
-    setFen(game.fen());
   }, [game, updateStatus]);
 
   function makeRandomMove() {
     const possibleMoves = game.moves({ verbose: true });
     if (game.isGameOver() || game.isDraw() || possibleMoves.length === 0) {
-      updateStatus();
       return;
     }
     const randomIndex = Math.floor(Math.random() * possibleMoves.length);
@@ -54,7 +65,7 @@ export default function ChessGame() {
     updateStatus();
   }
 
-  function onDrop(sourceSquare: Square, targetSquare: Square, piece: Piece) {
+  function onDrop(sourceSquare: Square, targetSquare: Square) {
     if (game.turn() !== 'w') return false;
     try {
       const move = game.move({
@@ -66,13 +77,13 @@ export default function ChessGame() {
       if (move === null) return false;
       
       setFen(game.fen());
+      updateStatus();
       
       if (!game.isGameOver()) {
         setTimeout(makeRandomMove, 500);
       }
       return true;
     } catch (error) {
-      updateStatus();
       return false;
     }
   }
@@ -88,20 +99,18 @@ export default function ChessGame() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 w-full max-w-2xl">
+    <div className="flex flex-col items-center gap-4 w-full" style={{ maxWidth: '600px', margin: '0 auto', position: 'relative', zIndex: 100 }}>
       <div
-        className="relative w-full overflow-hidden"
+        ref={boardWrapperRef}
+        className="w-full"
         style={{
-          aspectRatio: '1 / 1',
-          boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
-          border: "10px solid hsl(var(--primary))",
-          borderRadius: "8px",
+          border: "5px solid #8B0000"
         }}
       >
         <Chessboard
           position={fen}
           onPieceDrop={onDrop}
-          boardWidth={undefined} 
+          boardWidth={boardWidth} 
           customBoardTheme={{
             darkSquare: "#8B0000", 
             lightSquare: "#F5F5DC", 
@@ -119,3 +128,5 @@ export default function ChessGame() {
     </div>
   );
 }
+
+    
