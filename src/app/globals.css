@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 4%; /* Deep Black */
+    --background: 4 90% 32%; /* Moroccan Red */
     --foreground: 48 33% 94%; /* Off-white / Light Gold */
     --card: 0 0% 2%; 
     --card-foreground: 48 33% 94%;
@@ -40,7 +40,7 @@
   }
 
   .dark {
-    --background: 0 0% 2%; /* Even Deeper Black */
+    --background: 4 90% 32%; /* Moroccan Red */
     --foreground: 48 33% 94%; /* Off-white / Light Gold */
     --card: 0 0% 1%;
     --card-foreground: 48 33% 94%;
@@ -76,20 +76,17 @@
   }
   body {
     @apply bg-background text-foreground;
-     background-image: radial-gradient(ellipse at center, transparent 30%, hsl(var(--background)) 100%);
+  }
+  section {
+    background-color: transparent !important;
   }
   html, body, #__next {
-    @apply bg-background;
+    background-color: hsl(var(--background)) !important;
   }
   h1, h2, h3 {
     @apply text-primary;
   }
   body.no-scroll {
     overflow: hidden;
-  }
-  canvas {
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: none;
   }
 }
