@@ -222,24 +222,22 @@ export default function Home() {
         end: "bottom bottom",
         scrub: 1.5,
         onUpdate: (self) => {
-          // Dynamic opacity logic
           let targetOpacity = 0;
           if (self.progress > 0.15) {
             targetOpacity = 0.7;
           } else if (self.progress > 0.05) {
-            // Linear interpolation between 0.05 (opacity 0) and 0.15 (opacity 0.7)
             targetOpacity = gsap.utils.mapRange(0.05, 0.15, 0, 0.7, self.progress);
           }
           
-          gsap.to(canvas, { opacity: targetOpacity, duration: 0.3, overwrite: 'auto' });
+          if (canvas) {
+            gsap.to(canvas, { opacity: targetOpacity, duration: 0.3, overwrite: 'auto' });
+          }
 
-          // Reset Logic
           if (self.progress < 0.02) {
             maxProgress = 0;
             drawFrame(0);
           }
 
-          // Ratchet Logic
           if (self.progress > maxProgress) {
             maxProgress = self.progress;
             const frame = Math.floor(self.progress * (TOTAL_FRAMES -1));
@@ -428,3 +426,6 @@ export default function Home() {
 
     
 
+
+
+    
