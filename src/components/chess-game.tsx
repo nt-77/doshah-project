@@ -5,6 +5,7 @@ import { Chessboard } from "react-chessboard";
 import { Chess } from "chess.js";
 import type { Piece, Square } from "react-chessboard/dist/chessboard/types";
 import { Button } from "./ui/button";
+import "./custom-chess-theme.css";
 
 export default function ChessGame() {
   const game = useMemo(() => new Chess(), []);
