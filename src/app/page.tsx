@@ -222,22 +222,28 @@ export default function Home() {
         end: "bottom bottom",
         scrub: 1.5,
         onUpdate: (self) => {
-          let targetOpacity = 0;
-          if (self.progress > 0.15) {
-            targetOpacity = 0.7;
-          } else if (self.progress > 0.07) {
-            targetOpacity = gsap.utils.mapRange(0.07, 0.15, 0, 0.7, self.progress);
+          if (!canvas) return;
+
+          // Immediate Blackout
+          if (self.progress < 0.07) {
+            gsap.killTweensOf(canvas);
+            canvas.style.opacity = '0';
           }
           
-          if (canvas) {
-            gsap.to(canvas, { opacity: targetOpacity, duration: 0.5, overwrite: 'auto' });
-          }
-          
+          // Deep Reset
           if (self.progress < 0.02) {
             isLocked = false;
             drawFrame(0);
           }
 
+          // Gradual Materialize
+          if (self.progress >= 0.07) {
+            if (parseFloat(canvas.style.opacity) === 0) {
+              gsap.to(canvas, { opacity: 0.7, duration: 0.8, ease: 'power2.inOut' });
+            }
+          }
+
+          // Lock Trigger
           if (self.progress >= 0.85) {
             isLocked = true;
           }
@@ -246,7 +252,7 @@ export default function Home() {
           if (isLocked) {
              frame = TOTAL_FRAMES - 1;
           } else {
-             frame = self.progress * (TOTAL_FRAMES -1);
+             frame = self.progress * (TOTAL_FRAMES - 1);
           }
 
           drawFrame(frame);
