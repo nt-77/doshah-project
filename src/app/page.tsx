@@ -351,12 +351,13 @@ export default function Home() {
 
       <div 
         ref={spotlightRef}
-        className="fixed w-[300px] h-[300px] rounded-full opacity-0"
+        className="fixed w-[600px] h-[600px] rounded-full opacity-0"
         style={{
-            background: 'rgba(139, 0, 0, 0.1)',
+            background: 'radial-gradient(circle, rgba(139, 0, 0, 0.1) 0%, transparent 70%)',
             filter: 'blur(100px)',
+            mixBlendMode: 'screen',
             pointerEvents: 'none',
-            zIndex: 3,
+            zIndex: 5,
             top: 0,
             left: 0,
             transform: 'translate(-50%, -50%)',
@@ -416,5 +417,7 @@ export default function Home() {
     </div>
   );
 }
+
+    
 
     
