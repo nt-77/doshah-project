@@ -202,18 +202,45 @@ export default function Home() {
       gsap.to(canvasRef.current, {
         opacity: 1,
         scrollTrigger: {
-          trigger: mainRef.current,
-          start: "top top",
-          end: "top top",
+          trigger: ".story-section",
+          start: "top bottom",
+          end: "top center",
+          scrub: true,
+        },
+      });
+      gsap.to(canvasRef.current, {
+        opacity: 0.7,
+        scrollTrigger: {
+          trigger: ".game-section",
+          start: "top center",
+          end: "center center",
           scrub: true,
         },
       });
 
+
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section, index) => {
+        const textContent = section.querySelector<HTMLElement>(".text-content");
         const heading = section.querySelector<HTMLElement>(".section-heading");
         const otherContent = section.querySelectorAll<HTMLElement>(".section-subtitle, .section-text");
         
+        if (textContent) {
+          gsap.fromTo(textContent, 
+            { y: 0 }, 
+            {
+              y: '-20%',
+              ease: "none",
+              scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              }
+            }
+          );
+        }
+
         if (heading) {
             const words = heading.querySelectorAll(".word-span");
             gsap.fromTo(words, {
@@ -254,15 +281,6 @@ export default function Home() {
         );
       });
       
-       gsap.to(canvasRef.current, {
-        opacity: 1,
-        scrollTrigger: {
-          trigger: ".game-section",
-          start: "top bottom",
-          end: "top center",
-          scrub: true,
-        },
-      });
 
       setTimeout(() => {
         ScrollTrigger.refresh();
@@ -281,7 +299,7 @@ export default function Home() {
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
       <div
         className="fixed inset-0 z-[2] pointer-events-none"
         style={{
@@ -301,7 +319,7 @@ export default function Home() {
                 key={index}
                 className="min-h-screen flex items-center justify-center p-8 md:p-16 story-section bg-transparent"
               >
-                <div className="max-w-3xl text-center" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+                <div className="max-w-3xl text-center text-content" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                   <h2 className="font-headline text-5xl md:text-7xl mb-4 text-primary section-heading" style={{ textShadow: '0 0 10px rgba(139, 0, 0, 0.3)'}}>
                     {section.title.split(' ').map((word, i) => <span key={i} className="inline-block word-span">{word}&nbsp;</span>)}
                   </h2>
@@ -334,3 +352,4 @@ export default function Home() {
     </div>
   );
 }
+
