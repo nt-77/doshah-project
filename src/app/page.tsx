@@ -199,8 +199,18 @@ export default function Home() {
         ease: 'none',
       });
       
+      gsap.to(canvasRef.current, {
+        opacity: 1,
+        scrollTrigger: {
+          trigger: mainRef.current,
+          start: "top top",
+          end: "top top",
+          scrub: true,
+        },
+      });
+
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
-      sections.forEach((section) => {
+      sections.forEach((section, index) => {
         gsap.fromTo(
           section.querySelector(".section-content"),
           { opacity: 0, y: 50 },
@@ -213,12 +223,22 @@ export default function Home() {
               trigger: section,
               start: "top center+=100",
               end: "bottom center",
-              scrub: 1,
+              scrub: true,
             },
           }
         );
       });
       
+       gsap.to(canvasRef.current, {
+        opacity: 0.7,
+        scrollTrigger: {
+          trigger: ".game-section",
+          start: "top bottom",
+          end: "top center",
+          scrub: true,
+        },
+      });
+
       setTimeout(() => {
         ScrollTrigger.refresh();
       }, 500);
@@ -236,7 +256,7 @@ export default function Home() {
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
 
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
         <h1 className="font-headline text-3xl text-primary" style={{ textShadow: '0px 2px 10px rgba(139, 0, 0, 0.3)'}}>DoShah</h1>
@@ -264,7 +284,7 @@ export default function Home() {
               </section>
             ))}
         </div>
-        <section className="min-h-screen flex flex-col items-center justify-center relative z-10 bg-transparent">
+        <section className="min-h-screen flex flex-col items-center justify-center relative z-10 bg-transparent game-section">
           <div className="text-center mb-8">
             <h2 className="font-headline text-5xl md:text-7xl mb-2 text-primary" style={{ textShadow: '0 0 10px rgba(139, 0, 0, 0.3)'}}>
               Strategic Masters at Your Service.
