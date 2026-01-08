@@ -209,55 +209,35 @@ export default function Home() {
 
   useEffect(() => {
     if (!isMounted || isLoading) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
     const ctx = gsap.context(() => {
       
       let maxProgress = 0;
       
-      ScrollTrigger.create({
+      const mainSt = ScrollTrigger.create({
         trigger: mainRef.current,
         start: "top top",
         end: "bottom bottom",
         scrub: 1.5,
         onUpdate: (self) => {
+          if (self.progress === 0) {
+            maxProgress = 0;
+            drawFrame(0);
+          }
           if (self.progress > maxProgress) {
             maxProgress = self.progress;
             const frame = Math.floor(self.progress * (TOTAL_FRAMES -1));
             drawFrame(frame);
           }
-        },
-      });
-
-      // Ghost Reset Logic
-      ScrollTrigger.create({
-        trigger: mainRef.current,
-        start: "top top",
-        end: "top top",
-        onEnter: () => { // Fading back in when scrolling down from top
-            gsap.to(canvasRef.current, { opacity: 1, duration: 0.5 });
-        },
-        onLeaveBack: () => { // Fading out when scrolling to top
-            gsap.to(canvasRef.current, { opacity: 0, duration: 0.5 });
-        },
-        onEnterBack: () => { // Fully at the top, resetting animation
-            gsap.to(canvasRef.current, {
-                opacity: 0,
-                duration: 0.5,
-                onComplete: () => {
-                    maxProgress = 0;
-                    drawFrame(0);
-                }
-            });
-        },
-      });
-      
-      gsap.to(canvasRef.current, {
-        opacity: 0.7,
-        scrollTrigger: {
-          trigger: ".game-section",
-          start: "top center",
-          end: "center center",
-          scrub: true,
+          
+          // Opacity Protection
+          if (self.progress < 0.05) {
+            canvas.style.opacity = '0';
+          } else {
+            canvas.style.opacity = '0.7';
+          }
         },
       });
 
@@ -342,7 +322,9 @@ export default function Home() {
 
     }, mainRef);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+    }
   }, [isMounted, isLoading]);
 
   if (!isMounted) {
@@ -433,4 +415,5 @@ export default function Home() {
     
 
   
+
 
