@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
+import { LenisProvider } from '@/components/lenis-provider';
 
 export const metadata: Metadata = {
   title: 'DoShah: Strategic Victory',
@@ -20,7 +21,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>
-        {children}
+        <LenisProvider>
+            {children}
+        </LenisProvider>
         <Toaster />
       </body>
     </html>
