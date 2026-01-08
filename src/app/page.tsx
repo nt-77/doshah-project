@@ -161,7 +161,7 @@ export default function Home() {
         for (let i = 0; i < TOTAL_FRAMES; i++) {
           const paddedFrame = i.toString().padStart(3, '0');
           const url = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
-          const fallbackUrl = `${CDNURL}frame${paddedFrame}_delay-0.041s.webp`;
+          const fallbackUrl = `${CDN_URL}frame${paddedFrame}_delay-0.041s.webp`;
           
           const img = new Image();
           img.crossOrigin = 'anonymous';
@@ -214,7 +214,33 @@ export default function Home() {
     const context = canvas.getContext("2d");
 
     const ctx = gsap.context(() => {
+
+      gsap.fromTo(canvas, 
+        { opacity: 0 }, 
+        { 
+          opacity: 0.7, 
+          scrollTrigger: {
+            trigger: mainRef.current,
+            start: "0% top",
+            end: "15% top",
+            scrub: true,
+          }
+        }
+      );
             
+      gsap.fromTo(gameSectionRef.current, 
+        { opacity: 0 }, 
+        { 
+          opacity: 1, 
+          scrollTrigger: {
+            trigger: gameSectionRef.current,
+            start: "top 90%",
+            end: "top 60%",
+            scrub: true,
+          }
+        }
+      );
+      
       ScrollTrigger.create({
         trigger: mainRef.current,
         start: "top top",
@@ -225,9 +251,7 @@ export default function Home() {
           
           if (self.progress < 0.02) {
               isLocked = false;
-              if (context) {
-                  context.clearRect(0, 0, canvas.width, canvas.height);
-              }
+              context.clearRect(0, 0, canvas.width, canvas.height);
               drawFrame(0);
               return;
           }
@@ -246,31 +270,6 @@ export default function Home() {
         },
       });
 
-      gsap.fromTo(canvas, 
-        { opacity: 0 }, 
-        { 
-          opacity: 0.7, 
-          scrollTrigger: {
-            trigger: mainRef.current,
-            start: "5% top",
-            end: "15% top",
-            scrub: true,
-          }
-        }
-      );
-      
-      gsap.fromTo(gameSectionRef.current, 
-        { opacity: 0 }, 
-        { 
-          opacity: 1, 
-          scrollTrigger: {
-            trigger: gameSectionRef.current,
-            start: "top 80%",
-            end: "top 60%",
-            scrub: true,
-          }
-        }
-      );
 
       gsap.to(progressRef.current, {
         scaleX: 1,
@@ -441,5 +440,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
