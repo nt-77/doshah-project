@@ -208,8 +208,7 @@ export default function Home() {
           }
       });
 
-      canvasTimeline
-          .to(canvasRef.current, { opacity: 1, duration: 1 });
+      canvasTimeline.to(canvasRef.current, { opacity: 1, duration: 1 });
 
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section) => {
