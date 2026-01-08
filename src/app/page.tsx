@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import ChessGame from "@/components/chess-game";
@@ -125,37 +126,39 @@ export default function Home() {
     canvas.height = 1080;
 
     const preloadImages = () => {
-      for (let i = 0; i < TOTAL_FRAMES; i++) {
-        const paddedFrame = i.toString().padStart(3, '0');
-        const url1 = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
-        const url2 = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
-        
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.src = url1;
-        
-        img.onload = () => {
-          framesRef.current[i] = img;
-          setLoadedCount(prev => prev + 1);
-        };
-
-        img.onerror = () => {
-          const fallbackImg = new Image();
-          fallbackImg.crossOrigin = 'anonymous';
-          fallbackImg.src = url2;
-          fallbackImg.onload = () => {
-            framesRef.current[i] = fallbackImg;
+        for (let i = 0; i < TOTAL_FRAMES; i++) {
+          const paddedFrame = i.toString().padStart(3, '0');
+          const url = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
+          const fallbackUrl = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
+          
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.src = url;
+          
+          const handleLoad = () => {
+            framesRef.current[i] = img;
             setLoadedCount(prev => prev + 1);
           };
-          fallbackImg.onerror = () => {
-             if (i > 0 && framesRef.current[i - 1]) {
-               framesRef.current[i] = framesRef.current[i - 1];
-             }
-             setLoadedCount(prev => prev + 1);
-          }
-        };
-      }
-    };
+  
+          img.onload = handleLoad;
+  
+          img.onerror = () => {
+            const fallbackImg = new Image();
+            fallbackImg.crossOrigin = 'anonymous';
+            fallbackImg.src = fallbackUrl;
+            fallbackImg.onload = () => {
+                framesRef.current[i] = fallbackImg;
+                setLoadedCount(prev => prev + 1);
+            };
+            fallbackImg.onerror = () => {
+               if (i > 0 && framesRef.current[i - 1]) {
+                 framesRef.current[i] = framesRef.current[i - 1];
+               }
+               setLoadedCount(prev => prev + 1);
+            }
+          };
+        }
+      };
 
     preloadImages();
 
@@ -207,7 +210,7 @@ export default function Home() {
 
       canvasTimeline
           .fromTo(canvasRef.current, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0)
-          .to(canvasRef.current, { opacity: 0.5, duration: 0.1 }, 0.95);
+          .to(canvasRef.current, { opacity: 1, duration: 0.9 }, 0.1); 
 
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section) => {
@@ -277,7 +280,7 @@ export default function Home() {
             ))}
         </div>
         <section
-            className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-background relative"
+            className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent relative"
           >
             <div className="text-center relative">
               <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
