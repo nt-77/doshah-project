@@ -192,15 +192,15 @@ export default function Home() {
       </header>
       
       <div className="relative">
-        <div className="fixed top-0 left-0 w-full h-screen z-0">
+        <div className="fixed top-0 left-0 w-full h-screen z-0 pointer-events-none">
           <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-[1920px] h-[1080px] object-cover" />
         </div>
 
-        <div className="relative z-10 content-container">
+        <div className="relative z-10 content-container bg-transparent">
             {sectionsContent.map((section, index) => (
               <section
                 key={index}
-                className="min-h-[80vh] flex items-center justify-center p-8 md:p-16"
+                className="min-h-[80vh] flex items-center justify-center p-8 md:p-16 bg-transparent"
               >
                 <div className="max-w-3xl text-center" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
                   <h2 className="font-headline text-5xl md:text-7xl text-primary mb-4">
@@ -217,7 +217,7 @@ export default function Home() {
             ))}
 
             <section
-              className="min-h-screen flex flex-col items-center justify-center gap-12 p-8"
+              className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent"
             >
               <div className="text-center relative">
                 <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
