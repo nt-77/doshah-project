@@ -231,40 +231,39 @@ export default function Home() {
         onUpdate: (self) => {
           if (!canvas || !context) return;
           
-          // Immediate Blackout
-          if (self.progress < 0.07) {
-            context.clearRect(0, 0, canvas.width, canvas.height);
-            gsap.killTweensOf(canvas);
-            canvas.style.opacity = '0';
-          }
+          const progress = self.progress;
+          let frame = 0;
+          let opacity = 0;
 
-          // Deep Reset
-          if (self.progress < 0.02) {
-            canDraw = false;
+          // Opacity mapping
+          if (progress < 0.05) {
+            opacity = 0;
+          } else if (progress < 0.20) {
+            opacity = gsap.utils.mapRange(0.05, 0.20, 0, 0.7)(progress);
+          } else {
+            opacity = 0.7;
+          }
+          canvas.style.opacity = `${opacity}`;
+
+
+          // Reset logic
+          if (progress < 0.02) {
             isLocked = false;
-            drawFrame(0, canDraw, isLocked);
+            canDraw = false;
+            context.clearRect(0, 0, canvas.width, canvas.height);
+          } else {
+            canDraw = true;
           }
           
-          // Gradual Materialize
-          if (self.progress >= 0.10) {
-            if (!canDraw) {
-               canDraw = true;
-            }
-            if (parseFloat(canvas.style.opacity) === 0) {
-              gsap.to(canvas, { opacity: 0.7, duration: 1.0, ease: 'power2.out' });
-            }
-          }
-
-          // Lock Trigger
-          if (self.progress >= 0.85) {
+          // Animation Logic
+          if (progress >= 0.85) {
             isLocked = true;
           }
-          
-          let frame;
+
           if (isLocked) {
              frame = TOTAL_FRAMES - 1;
           } else {
-             frame = self.progress * (TOTAL_FRAMES - 1);
+             frame = progress * (TOTAL_FRAMES - 1);
           }
 
           drawFrame(frame, canDraw, isLocked);
@@ -440,3 +439,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
