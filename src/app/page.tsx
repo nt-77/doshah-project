@@ -93,6 +93,7 @@ export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const storyContainerRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const framesRef = useRef<HTMLImageElement[]>([]);
   const [loadedCount, setLoadedCount] = useState(0);
@@ -218,6 +219,17 @@ export default function Home() {
         },
       });
 
+      gsap.to(progressRef.current, {
+        scaleX: 1,
+        scrollTrigger: {
+          trigger: mainRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+          ease: "none",
+        },
+      });
+
 
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section, index) => {
@@ -297,6 +309,14 @@ export default function Home() {
 
   return (
     <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
+      <div 
+        ref={progressRef} 
+        className="fixed top-0 left-0 h-[2px] w-full z-[101] origin-left" 
+        style={{ 
+          background: 'linear-gradient(90deg, #D4AF37, #F5DEB3)',
+          transform: 'scaleX(0)'
+        }} 
+      />
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
       
       <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
@@ -352,4 +372,3 @@ export default function Home() {
     </div>
   );
 }
-
