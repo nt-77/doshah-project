@@ -9,16 +9,17 @@ import { Button } from "@/components/ui/button";
 gsap.registerPlugin(ScrollTrigger);
 
 const TOTAL_FRAMES = 192;
-const CDN_URL = "https://cdn.jsdelivr.net/gh/nt-77/doshah-assets@main/";
+const CDN_URL = "https://raw.githubusercontent.com/nt-77/doshah-assets/main/";
 const FRAME_DIGITS = 3;
 
 const getFrameUrl = (frame: number, suffix: string) => {
   const paddedFrame = String(frame).padStart(FRAME_DIGITS, "0");
   if (suffix === 'none') {
-    return `${CDN_URL}frame_${paddedFrame}.webp?v=1`;
+    return `${CDN_URL}frame_${paddedFrame}.webp`;
   }
-  return `${CDN_URL}frame_${paddedFrame}_delay-${suffix}.webp?v=1`;
+  return `${CDN_URL}frame_${paddedFrame}_delay-${suffix}.webp`;
 };
+
 
 const sectionsContent = [
     {
@@ -64,6 +65,7 @@ export default function Home() {
   const mainRef = useRef<HTMLDivElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const framesRef = useRef<HTMLImageElement[]>([]);
+  const [loadedCount, setLoadedCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -96,35 +98,42 @@ export default function Home() {
     canvas.height = 1080;
 
     const preloadImages = async () => {
-        const suffixesToTry = ['0.042s', '0.041s', 'none'];
-        
         for (let i = 0; i < TOTAL_FRAMES; i++) {
-          let success = false;
-          for (const suffix of suffixesToTry) {
-            const url = getFrameUrl(i, suffix);
+          const paddedFrame = String(i).padStart(3, '0');
+          const url1 = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
+          const url2 = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
+
+          if(i < 5) {
+            console.log(`Attempting to load frame ${i}: ${url1}`);
+          }
+
+          const loadImage = (url: string): Promise<HTMLImageElement> => 
+            new Promise((resolve, reject) => {
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.onload = () => resolve(img);
+              img.onerror = reject;
+              img.src = url;
+            });
+
+          try {
+            const img = await loadImage(url1);
+            framesRef.current[i] = img;
+            setLoadedCount(prev => prev + 1);
+          } catch (error) {
             try {
-              const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-                const image = new Image();
-                image.crossOrigin = 'anonymous';
-                image.onload = () => resolve(image);
-                image.onerror = (e) => reject(new Error(`Failed to load ${url}`));
-                image.src = url;
-              });
+              const img = await loadImage(url2);
               framesRef.current[i] = img;
-              if (i === 0) {
-                 drawFrame(0);
-              }
-              success = true;
-              break; 
-            } catch (error) {
-              // Try next suffix
+              setLoadedCount(prev => prev + 1);
+            } catch (error2) {
+               if (i > 0 && framesRef.current[i - 1]) {
+                 framesRef.current[i] = framesRef.current[i - 1]; // Fallback to previous
+               }
             }
           }
-          if (!success) {
-            if (i > 0 && framesRef.current[i - 1]) {
-              framesRef.current[i] = framesRef.current[i - 1];
-            }
-          }
+           if (i === 0 && framesRef.current[0]) {
+               drawFrame(0);
+           }
         }
         setIsLoading(false);
     };
@@ -149,7 +158,9 @@ export default function Home() {
           end: "bottom bottom",
           scrub: 1,
           onUpdate: (self) => {
-            drawFrame(sequence.frame);
+            if (framesRef.current.length > 0) {
+              drawFrame(sequence.frame);
+            }
           },
         },
       });
@@ -175,7 +186,7 @@ export default function Home() {
       </div>
 
       <div className="fixed top-2 left-2 bg-yellow-400 text-black p-2 z-50 rounded">
-        ANIMATION LOADED: {framesRef.current.length}
+        ANIMATION LOADED: {loadedCount}
       </div>
 
 
