@@ -4,6 +4,8 @@ import ChessGame from "@/components/chess-game";
 import { Button } from "@/components/ui/button";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,6 +50,43 @@ const sectionsContent = [
     },
 ];
 
+const Preloader = ({ isLoading, progress }: { isLoading: boolean; progress: number }) => {
+  const preloaderRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isLoading) {
+      gsap.to(preloaderRef.current, {
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.inOut",
+        onComplete: () => {
+          gsap.set(preloaderRef.current, { display: "none" });
+        },
+      });
+      document.body.classList.remove("no-scroll");
+    } else {
+      document.body.classList.add("no-scroll");
+    }
+  }, [isLoading]);
+  
+  return (
+    <div
+      ref={preloaderRef}
+      className={cn(
+        "fixed inset-0 bg-black flex flex-col items-center justify-center z-[100] pointer-events-none"
+      )}
+    >
+      <h1 className="font-headline text-5xl md:text-7xl text-primary mb-8 animate-pulse">
+        DoShah
+      </h1>
+      <div className="w-48">
+        <Progress value={progress} className="h-1 bg-primary/20" />
+        <p className="text-center text-xs text-foreground/50 mt-2">{Math.round(progress)}%</p>
+      </div>
+    </div>
+  );
+};
+
 export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -62,14 +101,14 @@ export default function Home() {
 
   const drawFrame = (frame: number) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const context = canvas.getContext("2d", { alpha: true });
+    if (!canvasRef.current) return;
+    const context = canvas!.getContext("2d", { alpha: true });
     if (!context) return;
     
     const currentFrameImage = framesRef.current[frame];
     if (currentFrameImage && currentFrameImage.complete) {
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(currentFrameImage, 0, 0, canvas.width, canvas.height);
+      context.clearRect(0, 0, canvas!.width, canvas!.height);
+      context.drawImage(currentFrameImage, 0, 0, canvas!.width, canvas!.height);
     }
   };
 
@@ -87,7 +126,7 @@ export default function Home() {
         const paddedFrame = i.toString().padStart(3, '0');
         const url1 = `${CDN_URL}frame_${paddedFrame}_delay-0.042s.webp`;
         const url2 = `${CDN_URL}frame_${paddedFrame}_delay-0.041s.webp`;
-
+        
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.src = url1;
@@ -121,10 +160,12 @@ export default function Home() {
 
   useEffect(() => {
     if (loadedCount === TOTAL_FRAMES) {
-        setIsLoading(false);
-        drawFrame(0);
+        if(isLoading) {
+            drawFrame(0);
+            setTimeout(() => setIsLoading(false), 500); 
+        }
     }
-  }, [loadedCount]);
+  }, [loadedCount, isLoading]);
 
 
   useEffect(() => {
@@ -165,13 +206,14 @@ export default function Home() {
 
   return (
     <div ref={mainRef} className="text-foreground" suppressHydrationWarning>
-      
+      <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
+
       <div className="fixed top-0 left-0 w-screen h-screen pointer-events-none" style={{zIndex: 0}}>
           <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-full h-full object-cover" />
       </div>
 
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
-        <h1 className="font-headline text-3xl text-primary">DoShah</h1>
+        <h1 className="font-headline text-3xl text-primary" style={{mixBlendMode: 'normal'}}>DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
       
@@ -183,7 +225,7 @@ export default function Home() {
                 className="min-h-[80vh] flex items-center justify-center p-8 md:p-16 bg-transparent"
               >
                 <div className="max-w-3xl text-center" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
-                  <h2 className="font-headline text-5xl md:text-7xl text-primary mb-4">
+                  <h2 className="font-headline text-5xl md:text-7xl mb-4">
                     {section.title}
                   </h2>
                   <h3 className="text-xl md:text-2xl text-foreground/80 mb-6 font-body italic">
@@ -200,7 +242,7 @@ export default function Home() {
               className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent"
             >
               <div className="text-center relative">
-                <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+                <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                   Strategic Masters at Your Service.
                 </h2>
                 <p className="text-lg text-foreground/60 mb-8" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>

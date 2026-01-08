@@ -84,4 +84,7 @@
   h1, h2, h3 {
     @apply text-primary;
   }
+  body.no-scroll {
+    overflow: hidden;
+  }
 }
