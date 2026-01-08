@@ -91,8 +91,11 @@ export default function ChessGame() {
         style={{
           width: "100%",
           maxWidth: "600px",
+          boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
+          border: "10px solid hsl(var(--primary))",
+          borderRadius: "8px",
         }}
-        className="shadow-2xl rounded-lg overflow-hidden border-4 border-black"
+        className="overflow-hidden"
       >
         <Chessboard
           position={fen}

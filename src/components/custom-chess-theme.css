@@ -1,32 +1,36 @@
 /* 
-  Give the pieces a physical presence with a drop shadow, and make them pop with contrast/brightness.
+  Give all pieces a heavy, realistic drop shadow and a smooth transition.
+  The !important flag is used to override inline styles from the library.
 */
-div[data-piece-name] {
-  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.6)) contrast(1.1) brightness(1.1);
-  transition: transform 0.2s ease-in-out;
+div[data-piece] {
+  filter: drop-shadow(3px 5px 4px rgba(0,0,0,0.5)) !important;
+  transition: all 0.3s ease !important;
 }
 
 /*
-  Give the white pieces a "Gold/Brass" tint using hue-rotate and sepia filters.
+  Create the 'Champagne Gold' look for white pieces using a combination of filters.
 */
-div[data-piece-name^="w"] {
-  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.6)) contrast(1.1) brightness(1.2) sepia(0.3) hue-rotate(-10deg);
+div[data-piece^="w"] {
+  filter: sepia(0.5) brightness(1.2) saturate(1.5) drop-shadow(2px 4px 5px rgba(0,0,0,0.4)) !important;
 }
 
 /* 
-  Give the black pieces a "Polished Onyx" look by desaturating and increasing contrast.
+  Create the 'Polished Onyx' look for black pieces.
 */
-div[data-piece-name^="b"] {
-  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.6)) contrast(1.2) saturate(0.8);
+div[data-piece^="b"] {
+  filter: contrast(1.2) brightness(0.8) drop-shadow(2px 4px 5px rgba(0,0,0,0.6)) !important;
 }
-
 
 /* 
   Override the default blue selection highlight with a more on-brand
-  inset shadow that creates a "glow" effect.
+  semi-transparent gold, creating a "glow" effect.
 */
 div[data-square-for-highlight] {
-  box-shadow: inset 0 0 10px 3px hsl(var(--primary)) !important;
+  box-shadow: inset 0 0 10px 3px rgba(212, 175, 55, 0.5) !important;
+}
+
+div[data-last-move-highlight] {
+   box-shadow: inset 0 0 10px 3px rgba(212, 175, 55, 0.4) !important;
 }
 
 /* 
@@ -34,12 +38,11 @@ div[data-square-for-highlight] {
   a slightly stronger glow.
 */
 div[data-selected-square] {
-  box-shadow: inset 0 0 15px 5px hsl(var(--primary) / 0.8) !important;
+  background-color: rgba(212, 175, 55, 0.4) !important;
 }
 
 /*
-  Ensure the possible move hints are still visible on top of the custom
-  light square color. A dark, translucent circle is used.
+  Ensure the possible move hints are still visible. A dark, translucent circle is used.
 */
 div[data-square-for-drag-over-legal] {
   box-shadow: inset 0px 0px 0px 60px rgba(0, 0, 0, 0.2) !important;
@@ -50,5 +53,5 @@ div[data-square-for-drag-over-legal] {
 */
 div[data-square-color] {
   border-radius: 2px;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.15);
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
 }
