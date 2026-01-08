@@ -78,7 +78,7 @@ const Preloader = ({ isLoading, progress }: { isLoading: boolean; progress: numb
         isLoading ? "opacity-100" : "opacity-0 pointer-events-none"
       )}
     >
-      <h1 className="font-headline text-5xl md:text-7xl text-primary-foreground mb-8 animate-pulse">
+      <h1 className="font-headline text-5xl md:text-7xl text-primary mb-8 animate-pulse">
         DoShah
       </h1>
       <div className="w-48">
@@ -239,8 +239,8 @@ export default function Home() {
       <canvas ref={canvasRef} className="w-full h-full object-cover" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
 
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
-        <h1 className="font-headline text-3xl text-primary-foreground" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>DoShah</h1>
-        <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
+        <h1 className="font-headline text-3xl text-primary" style={{ textShadow: '0px 2px 10px rgba(139, 0, 0, 0.3)'}}>DoShah</h1>
+        <Button variant="outline" className="bg-transparent text-primary-foreground border-primary-foreground/50 hover:bg-primary-foreground hover:text-background">Contact Us</Button>
       </header>
       
       <div className="relative z-10">
@@ -251,7 +251,7 @@ export default function Home() {
                 className="min-h-screen flex items-center justify-center p-8 md:p-16 story-section bg-transparent"
               >
                 <div className="max-w-3xl text-center section-content" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
-                  <h2 className="font-headline text-5xl md:text-7xl mb-4 text-primary-foreground">
+                  <h2 className="font-headline text-5xl md:text-7xl mb-4 text-primary" style={{ textShadow: '0 0 10px rgba(139, 0, 0, 0.3)'}}>
                     {section.title}
                   </h2>
                   <h3 className="text-xl md:text-2xl text-foreground/80 mb-6 font-body italic">
@@ -266,7 +266,7 @@ export default function Home() {
         </div>
         <section className="min-h-screen flex flex-col items-center justify-center relative z-10 bg-transparent">
           <div className="text-center mb-8">
-            <h2 className="font-headline text-5xl md:text-7xl mb-2 text-primary-foreground" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
+            <h2 className="font-headline text-5xl md:text-7xl mb-2 text-primary" style={{ textShadow: '0 0 10px rgba(139, 0, 0, 0.3)'}}>
               Strategic Masters at Your Service.
             </h2>
             <p className="text-lg text-foreground/60" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
@@ -274,7 +274,7 @@ export default function Home() {
             </p>
           </div>
           <ChessGame />
-          <Button size="lg" className="mt-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90 rounded-full animate-pulse">
+          <Button size="lg" className="mt-8 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full animate-pulse">
               Pre-Order the Physical Set
           </Button>
         </section>

@@ -104,7 +104,7 @@ export default function ChessGame() {
         ref={boardWrapperRef}
         className="w-full"
         style={{
-          border: "5px solid #8B0000",
+          border: "5px solid hsl(var(--primary))",
           boxShadow: '0 20px 50px rgba(0,0,0,0.5)'
         }}
       >
