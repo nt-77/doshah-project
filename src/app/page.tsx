@@ -213,9 +213,7 @@ export default function Home() {
     if (!canvas) return;
 
     const ctx = gsap.context(() => {
-      
-      let maxProgress = 0;
-      
+            
       ScrollTrigger.create({
         trigger: mainRef.current,
         start: "top top",
@@ -232,17 +230,22 @@ export default function Home() {
           if (canvas) {
             gsap.to(canvas, { opacity: targetOpacity, duration: 0.3, overwrite: 'auto' });
           }
+          
+          let frame = 0;
+          // Free-scrub mode for the main story
+          if (self.progress < 0.85) {
+             frame = self.progress * (TOTAL_FRAMES -1);
+          } else {
+             // Lock to the final frame after the story concludes
+             frame = TOTAL_FRAMES - 1;
+          }
 
+          // Always allow reset at the very top
           if (self.progress < 0.02) {
-            maxProgress = 0;
-            drawFrame(0);
+            frame = 0;
           }
 
-          if (self.progress > maxProgress) {
-            maxProgress = self.progress;
-            const frame = Math.floor(self.progress * (TOTAL_FRAMES -1));
-            drawFrame(frame);
-          }
+          drawFrame(frame);
         },
       });
 
