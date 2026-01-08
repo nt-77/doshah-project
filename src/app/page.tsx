@@ -223,14 +223,14 @@ export default function Home() {
         scrub: 1.5,
         onUpdate: (self) => {
           // Opacity Protection & Reset Logic
-          if (self.progress < 0.05) {
-            canvas.style.opacity = '0';
-            if (self.progress === 0) {
+          if (self.progress < 0.1) {
+            gsap.to(canvas, { opacity: 0, duration: 0.4 });
+            if (self.progress < 0.02) {
               maxProgress = 0;
               drawFrame(0);
             }
           } else {
-            canvas.style.opacity = '0.7';
+            gsap.to(canvas, { opacity: 0.7, duration: 0.4 });
           }
 
           // Ratchet Logic
@@ -359,7 +359,7 @@ export default function Home() {
         }}
       />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none', transition: 'opacity 0.4s ease-in-out'}} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none' }} />
       <div
         className="fixed inset-0 z-[2] pointer-events-none"
         style={{
