@@ -209,8 +209,7 @@ export default function Home() {
       });
 
       canvasTimeline
-          .fromTo(canvasRef.current, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0)
-          .to(canvasRef.current, { opacity: 1, duration: 0.9 }, 0.1); 
+          .to(canvasRef.current, { opacity: 1, duration: 1 });
 
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section) => {
@@ -280,9 +279,9 @@ export default function Home() {
             ))}
         </div>
         <section
-            className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent relative"
+            className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent relative z-50"
           >
-            <div className="text-center relative">
+            <div className="text-center">
               <h2 className="font-headline text-5xl md:text-7xl mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                 Strategic Masters at Your Service.
               </h2>
@@ -290,10 +289,8 @@ export default function Home() {
                  Challenge the Kings.
               </p>
             </div>
-            <div className="relative w-full max-w-2xl">
-              <ChessGame />
-            </div>
-             <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full animate-pulse">
+            <ChessGame />
+            <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full animate-pulse">
                 Pre-Order the Physical Set
             </Button>
           </section>

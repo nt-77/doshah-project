@@ -37,7 +37,9 @@ export default function ChessGame() {
 
   useEffect(() => {
     updateStatus();
-  }, [fen, updateStatus]);
+    // Force piece render on state change
+    setFen(game.fen());
+  }, [game, updateStatus]);
 
   function makeRandomMove() {
     const possibleMoves = game.moves({ verbose: true });
@@ -64,8 +66,7 @@ export default function ChessGame() {
       if (move === null) return false;
       
       setFen(game.fen());
-      updateStatus();
-
+      
       if (!game.isGameOver()) {
         setTimeout(makeRandomMove, 500);
       }
@@ -87,12 +88,11 @@ export default function ChessGame() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 w-full">
+    <div className="flex flex-col items-center gap-4 w-full max-w-2xl">
       <div
         className="relative w-full overflow-hidden"
         style={{
           aspectRatio: '1 / 1',
-          maxWidth: "600px",
           boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
           border: "10px solid hsl(var(--primary))",
           borderRadius: "8px",
@@ -101,10 +101,10 @@ export default function ChessGame() {
         <Chessboard
           position={fen}
           onPieceDrop={onDrop}
-          boardWidth={undefined} // Let the container define the size
+          boardWidth={undefined} 
           customBoardTheme={{
-            darkSquare: "#A52A2A", 
-            lightSquare: "#F5DEB3", 
+            darkSquare: "#8B0000", 
+            lightSquare: "#F5F5DC", 
           }}
           customPieces={undefined} 
           pieceTheme="merida"
