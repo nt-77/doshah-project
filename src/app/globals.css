@@ -4,11 +4,11 @@
 
 @layer base {
   :root {
-    --background: 4 90% 32%; /* Moroccan Red */
+    --background: 0 0% 2%; /* Black */
     --foreground: 48 33% 94%; /* Off-white / Light Gold */
-    --card: 0 0% 2%; 
+    --card: 0 0% 8%; 
     --card-foreground: 48 33% 94%;
-    --popover: 0 0% 2%;
+    --popover: 0 0% 8%;
     --popover-foreground: 48 33% 94%;
     --primary: 4 90% 32%; /* Moroccan Red */
     --primary-foreground: 48 33% 94%;
@@ -40,11 +40,11 @@
   }
 
   .dark {
-    --background: 4 90% 32%; /* Moroccan Red */
+    --background: 0 0% 2%; /* Black */
     --foreground: 48 33% 94%; /* Off-white / Light Gold */
-    --card: 0 0% 1%;
+    --card: 0 0% 8%;
     --card-foreground: 48 33% 94%;
-    --popover: 0 0% 1%;
+    --popover: 0 0% 8%;
     --popover-foreground: 48 33% 94%;
     --primary: 4 90% 32%; /* Moroccan Red */
     --primary-foreground: 48 33% 94%;
@@ -56,7 +56,7 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 4%;
+    --border: 0 0% 10%;
     --input: 0 100% 15%;
     --ring: 4 90% 40%;
     --sidebar-background: 0 100% 7%;
@@ -88,5 +88,10 @@
   }
   body.no-scroll {
     overflow: hidden;
+  }
+  canvas {
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: none;
   }
 }

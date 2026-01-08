@@ -233,10 +233,10 @@ export default function Home() {
   }
 
   return (
-    <div ref={mainRef} className="text-foreground" suppressHydrationWarning>
+    <div ref={mainRef} className="text-foreground bg-transparent" suppressHydrationWarning>
       <Preloader isLoading={isLoading} progress={(loadedCount / TOTAL_FRAMES) * 100} />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover" style={{position: 'fixed', inset: 0, zIndex: -1, pointerEvents: 'none'}} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none'}} />
 
       <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
         <h1 className="font-headline text-3xl text-primary-foreground" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>DoShah</h1>
@@ -244,11 +244,11 @@ export default function Home() {
       </header>
       
       <div className="relative z-10">
-        <div ref={storyContainerRef} className="relative content-container">
+        <div ref={storyContainerRef} className="relative content-container bg-transparent">
             {sectionsContent.map((section, index) => (
               <section
                 key={index}
-                className="min-h-screen flex items-center justify-center p-8 md:p-16 story-section"
+                className="min-h-screen flex items-center justify-center p-8 md:p-16 story-section bg-transparent"
               >
                 <div className="max-w-3xl text-center section-content" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                   <h2 className="font-headline text-5xl md:text-7xl mb-4 text-primary-foreground">
@@ -264,7 +264,7 @@ export default function Home() {
               </section>
             ))}
         </div>
-        <section className="min-h-screen flex flex-col items-center justify-center relative z-20">
+        <section className="min-h-screen flex flex-col items-center justify-center relative z-10 bg-transparent">
           <div className="text-center mb-8">
             <h2 className="font-headline text-5xl md:text-7xl mb-2 text-primary-foreground" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
               Strategic Masters at Your Service.
