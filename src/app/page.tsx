@@ -198,7 +198,7 @@ export default function Home() {
       
       const canvasTimeline = gsap.timeline({
           scrollTrigger: {
-              trigger: mainRef.current,
+              trigger: storyContainerRef.current,
               start: "top top",
               end: "bottom bottom",
               scrub: 1,

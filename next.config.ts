@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'images.chesscomfiles.com',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
 };
