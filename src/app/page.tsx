@@ -225,21 +225,32 @@ export default function Home() {
             const frame = Math.floor(self.progress * (TOTAL_FRAMES -1));
             drawFrame(frame);
           }
-          if (self.progress === 0) {
-            maxProgress = 0;
-          }
+        },
+      });
+
+      // Ghost Reset Logic
+      ScrollTrigger.create({
+        trigger: mainRef.current,
+        start: "top top",
+        end: "top top",
+        onEnter: () => { // Fading back in when scrolling down from top
+            gsap.to(canvasRef.current, { opacity: 1, duration: 0.5 });
+        },
+        onLeaveBack: () => { // Fading out when scrolling to top
+            gsap.to(canvasRef.current, { opacity: 0, duration: 0.5 });
+        },
+        onEnterBack: () => { // Fully at the top, resetting animation
+            gsap.to(canvasRef.current, {
+                opacity: 0,
+                duration: 0.5,
+                onComplete: () => {
+                    maxProgress = 0;
+                    drawFrame(0);
+                }
+            });
         },
       });
       
-      gsap.to(canvasRef.current, {
-        opacity: 1,
-        scrollTrigger: {
-          trigger: storyContainerRef.current,
-          start: "top bottom",
-          end: "top center",
-          scrub: true,
-        },
-      });
       gsap.to(canvasRef.current, {
         opacity: 0.7,
         scrollTrigger: {
@@ -422,3 +433,4 @@ export default function Home() {
     
 
   
+
