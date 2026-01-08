@@ -211,6 +211,8 @@ export default function Home() {
     if (!isMounted || isLoading) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+    
+    let isLocked = false;
 
     const ctx = gsap.context(() => {
             
@@ -231,18 +233,23 @@ export default function Home() {
             gsap.to(canvas, { opacity: targetOpacity, duration: 0.3, overwrite: 'auto' });
           }
           
-          let frame = 0;
-          // Free-scrub mode for the main story
-          if (self.progress < 0.85) {
-             frame = self.progress * (TOTAL_FRAMES -1);
-          } else {
-             // Lock to the final frame after the story concludes
-             frame = TOTAL_FRAMES - 1;
+          // Master Reset
+          if (self.progress < 0.02) {
+            isLocked = false;
+            drawFrame(0);
+            return;
           }
 
-          // Always allow reset at the very top
-          if (self.progress < 0.02) {
-            frame = 0;
+          // Trigger Lock
+          if (self.progress >= 0.85) {
+            isLocked = true;
+          }
+
+          let frame;
+          if (isLocked) {
+             frame = TOTAL_FRAMES - 1;
+          } else {
+             frame = self.progress * (TOTAL_FRAMES -1);
           }
 
           drawFrame(frame);
@@ -264,8 +271,6 @@ export default function Home() {
       const sections = gsap.utils.toArray<HTMLElement>(".story-section");
       sections.forEach((section, index) => {
         const textContent = section.querySelector<HTMLElement>(".text-content");
-        const heading = section.querySelector<HTMLElement>(".section-heading");
-        const otherContent = section.querySelectorAll<HTMLElement>(".section-subtitle, .section-text");
         
         if (textContent) {
           gsap.fromTo(textContent, 
@@ -277,12 +282,13 @@ export default function Home() {
                 trigger: section,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: true,
+                scrub: 0.8,
               }
             }
           );
         }
 
+        const heading = section.querySelector<HTMLElement>(".section-heading");
         if (heading) {
             const words = heading.querySelectorAll(".word-span");
             gsap.fromTo(words, {
@@ -305,6 +311,7 @@ export default function Home() {
             });
         }
         
+        const otherContent = section.querySelectorAll<HTMLElement>(".section-subtitle, .section-text");
         gsap.fromTo(otherContent,
           { opacity: 0, y: 30 },
           {
@@ -323,7 +330,6 @@ export default function Home() {
         );
       });
       
-
       setTimeout(() => {
         ScrollTrigger.refresh();
       }, 500);
@@ -419,16 +425,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
-
-  
-
-
-
-
-    
-
-
-
-    
