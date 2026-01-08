@@ -95,6 +95,7 @@ export default function Home() {
   const storyContainerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
+  const gameSectionRef = useRef<HTMLElement>(null);
   const [isMounted, setIsMounted] = useState(false);
   const framesRef = useRef<HTMLImageElement[]>([]);
   const [loadedCount, setLoadedCount] = useState(0);
@@ -231,9 +232,8 @@ export default function Home() {
           
           // --- Reset Logic ---
           if (progress < 0.02) {
-            canvas.style.opacity = '0';
-            canDraw = false;
             isLocked = false;
+            canDraw = false;
             context.clearRect(0, 0, canvas.width, canvas.height);
             drawFrame(0, false, false);
           } else if (progress > 0.05) {
@@ -255,13 +255,22 @@ export default function Home() {
           drawFrame(frame, canDraw, isLocked);
           
           // --- Opacity Logic ---
-          let alpha = 0;
-          if (progress > 0.05 && progress < 0.20) {
-            alpha = gsap.utils.mapRange(0.05, 0.20, 0, 0.7)(progress);
-          } else if (progress >= 0.20) {
-            alpha = 0.7;
-          }
+          let alpha = Math.min(0.7, Math.max(0, (progress - 0.05) / (0.20 - 0.05) * 0.7));
+          if(progress < 0.05) alpha = 0;
+          if(progress > 0.20) alpha = 0.7;
           canvas.style.opacity = alpha.toString();
+
+          // --- Game Section Opacity ---
+          if(gameSectionRef.current){
+            let gameAlpha = 1;
+            if(progress < 0.95 && progress > 0.85) {
+                gameAlpha = (progress - 0.85) / (0.95 - 0.85);
+            } else if (progress <= 0.85) {
+                gameAlpha = 0;
+            }
+            gameSectionRef.current.style.opacity = gameAlpha.toString();
+          }
+
         },
       });
 
@@ -381,7 +390,7 @@ export default function Home() {
         }}
       />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none', transition: 'opacity 0.1s linear' }} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none', transition: 'opacity 0.4s ease-out' }} />
       <div
         className="fixed inset-0 z-[2] pointer-events-none"
         style={{
@@ -415,7 +424,7 @@ export default function Home() {
               </section>
             ))}
         </div>
-        <section className="min-h-screen flex flex-col items-center justify-center relative z-10 bg-transparent game-section">
+        <section ref={gameSectionRef} className="min-h-screen flex flex-col items-center justify-center relative z-10 bg-transparent game-section" style={{ transition: 'opacity 0.4s ease-out' }}>
           <div className="text-center mb-8">
             <h2 className="font-headline text-5xl md:text-7xl mb-2 text-primary" style={{ textShadow: '0 0 10px rgba(139, 0, 0, 0.3)'}}>
               Strategic Masters at Your Service.
@@ -434,5 +443,7 @@ export default function Home() {
     </div>
   );
 }
+
+    
 
     
