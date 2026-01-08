@@ -201,9 +201,6 @@ export default function Home() {
   }, [isMounted]);
 
   useEffect(() => {
-    if (loadedCount > 0 && framesRef.current[0]) {
-      // Initially draw nothing until scroll happens
-    }
     if (loadedCount === TOTAL_FRAMES) {
         if(isLoading) {
             setTimeout(() => setIsLoading(false), 500); 
@@ -230,43 +227,41 @@ export default function Home() {
         scrub: 1.5,
         onUpdate: (self) => {
           if (!canvas || !context) return;
-          
           const progress = self.progress;
-          let frame = 0;
-          let opacity = 0;
-
-          // Opacity mapping
-          if (progress < 0.05) {
-            opacity = 0;
-          } else if (progress < 0.20) {
-            opacity = gsap.utils.mapRange(0.05, 0.20, 0, 0.7)(progress);
-          } else {
-            opacity = 0.7;
-          }
-          canvas.style.opacity = `${opacity}`;
-
-
-          // Reset logic
+          
+          // --- Reset Logic ---
           if (progress < 0.02) {
-            isLocked = false;
+            canvas.style.opacity = '0';
             canDraw = false;
+            isLocked = false;
             context.clearRect(0, 0, canvas.width, canvas.height);
-          } else {
+            drawFrame(0, false, false);
+          } else if (progress > 0.05) {
             canDraw = true;
           }
-          
-          // Animation Logic
+
+          // --- Lock Logic ---
           if (progress >= 0.85) {
             isLocked = true;
           }
-
+          
+          // --- Animation Logic ---
+          let frame;
           if (isLocked) {
-             frame = TOTAL_FRAMES - 1;
+            frame = TOTAL_FRAMES - 1;
           } else {
-             frame = progress * (TOTAL_FRAMES - 1);
+            frame = progress * (TOTAL_FRAMES - 1);
           }
-
           drawFrame(frame, canDraw, isLocked);
+          
+          // --- Opacity Logic ---
+          let alpha = 0;
+          if (progress > 0.05 && progress < 0.20) {
+            alpha = gsap.utils.mapRange(0.05, 0.20, 0, 0.7)(progress);
+          } else if (progress >= 0.20) {
+            alpha = 0.7;
+          }
+          canvas.style.opacity = alpha.toString();
         },
       });
 
@@ -386,7 +381,7 @@ export default function Home() {
         }}
       />
       
-      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none' }} />
+      <canvas ref={canvasRef} className="w-full h-full object-cover opacity-0" style={{position: 'fixed', inset: 0, zIndex: 1, pointerEvents: 'none', transition: 'opacity 0.1s linear' }} />
       <div
         className="fixed inset-0 z-[2] pointer-events-none"
         style={{
