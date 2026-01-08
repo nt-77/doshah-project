@@ -216,21 +216,27 @@ export default function Home() {
       
       let maxProgress = 0;
       
-      const mainSt = ScrollTrigger.create({
+      ScrollTrigger.create({
         trigger: mainRef.current,
         start: "top top",
         end: "bottom bottom",
         scrub: 1.5,
         onUpdate: (self) => {
-          // Opacity Protection & Reset Logic
-          if (self.progress < 0.1) {
-            gsap.to(canvas, { opacity: 0, duration: 0.4 });
-            if (self.progress < 0.02) {
-              maxProgress = 0;
-              drawFrame(0);
-            }
-          } else {
-            gsap.to(canvas, { opacity: 0.7, duration: 0.4 });
+          // Dynamic opacity logic
+          let targetOpacity = 0;
+          if (self.progress > 0.15) {
+            targetOpacity = 0.7;
+          } else if (self.progress > 0.05) {
+            // Linear interpolation between 0.05 (opacity 0) and 0.15 (opacity 0.7)
+            targetOpacity = gsap.utils.mapRange(0.05, 0.15, 0, 0.7, self.progress);
+          }
+          
+          gsap.to(canvas, { opacity: targetOpacity, duration: 0.3, overwrite: 'auto' });
+
+          // Reset Logic
+          if (self.progress < 0.02) {
+            maxProgress = 0;
+            drawFrame(0);
           }
 
           // Ratchet Logic
@@ -421,3 +427,4 @@ export default function Home() {
 
 
     
+
