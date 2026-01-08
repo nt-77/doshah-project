@@ -1,10 +1,9 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ChessGame from "@/components/chess-game";
 import { Button } from "@/components/ui/button";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,8 +109,7 @@ export default function Home() {
              if (i > 0 && framesRef.current[i - 1]) {
                framesRef.current[i] = framesRef.current[i - 1];
              }
-             console.error(`Failed to load frame ${i} from both URLs.`);
-             setLoadedCount(prev => prev + 1); // Still increment to not hang the loader
+             setLoadedCount(prev => prev + 1);
           }
         };
       }
