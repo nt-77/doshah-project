@@ -105,7 +105,7 @@ export default function ChessGame() {
           customPieces={undefined}
           customLightSquareStyle={{ backgroundColor: '#F5DEB3' }}
           customDarkSquareStyle={{ backgroundColor: '#A52A2A' }}
-          pieceTheme="neo"
+          pieceTheme="merida"
         />
       </div>
        <div className="w-full max-w-lg flex justify-between items-center p-2 bg-card rounded-md shadow-inner">
