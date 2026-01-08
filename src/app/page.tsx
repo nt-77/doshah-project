@@ -86,8 +86,7 @@ export default function Home() {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
-        img.onerror = (e) => reject(e);
-        img.src = url;
+        img.onerror = (e) => reject(new Error(`Failed to load ${url}`));
       });
     };
 
@@ -110,19 +109,17 @@ export default function Home() {
                     }
                     success = true;
                     loadedCount++;
-                    break; 
+                    break;
                 } catch (error) {
                     // Try next suffix
                 }
             }
              if (!success) {
-                console.log(`Failed to load frame ${i} with any suffix.`);
                 if (i > 0 && framesRef.current[i-1]) {
                     framesRef.current[i] = framesRef.current[i-1];
                 }
             }
         }
-        console.log(`Successfully loaded ${loadedCount}/${TOTAL_FRAMES} frames.`);
         if (loadedCount === 0) {
             setLoadingError("Critical asset loading failed. All frame variations returned errors.");
         }
@@ -194,14 +191,18 @@ export default function Home() {
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
       
-      <div className="grid grid-cols-1 md:grid-cols-[75%_25%]">
-        <div className="content-container">
+      <div className="relative">
+        <div className="fixed top-0 left-0 w-full h-screen z-0">
+          <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-[1920px] h-[1080px] object-cover" />
+        </div>
+
+        <div className="relative z-10 content-container">
             {sectionsContent.map((section, index) => (
               <section
                 key={index}
-                className="min-h-[80vh] flex items-center justify-start p-8 md:p-16"
+                className="min-h-[80vh] flex items-center justify-center p-8 md:p-16"
               >
-                <div className="max-w-3xl text-left">
+                <div className="max-w-3xl text-center" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
                   <h2 className="font-headline text-5xl md:text-7xl text-primary mb-4">
                     {section.title}
                   </h2>
@@ -219,10 +220,10 @@ export default function Home() {
               className="min-h-screen flex flex-col items-center justify-center gap-12 p-8"
             >
               <div className="text-center relative">
-                <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2">
+                <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
                   Strategic Masters at Your Service.
                 </h2>
-                <p className="text-lg text-foreground/60 mb-8">
+                <p className="text-lg text-foreground/60 mb-8" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
                    Challenge the Kings.
                 </p>
               </div>
@@ -231,12 +232,6 @@ export default function Home() {
                 <ChessGame />
               </div>
             </section>
-        </div>
-        
-        <div className="relative h-full">
-            <div className="sticky top-0 h-screen flex items-center justify-center">
-                 <canvas ref={canvasRef} className="h-auto w-full max-w-full object-contain" />
-            </div>
         </div>
       </div>
 
