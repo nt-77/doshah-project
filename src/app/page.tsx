@@ -170,8 +170,8 @@ export default function Home() {
           <canvas ref={canvasRef} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-none w-full h-full object-cover" />
       </div>
 
-      <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center mix-blend-difference">
-        <h1 className="font-headline text-3xl text-foreground">DoShah</h1>
+      <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
+        <h1 className="font-headline text-3xl text-primary">DoShah</h1>
         <Button variant="outline" className="bg-transparent text-foreground border-foreground/50 hover:bg-foreground hover:text-background">Contact Us</Button>
       </header>
       
@@ -182,14 +182,14 @@ export default function Home() {
                 key={index}
                 className="min-h-[80vh] flex items-center justify-center p-8 md:p-16 bg-transparent"
               >
-                <div className="max-w-3xl text-center" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
+                <div className="max-w-3xl text-center" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                   <h2 className="font-headline text-5xl md:text-7xl text-primary mb-4">
                     {section.title}
                   </h2>
                   <h3 className="text-xl md:text-2xl text-foreground/80 mb-6 font-body italic">
                     {section.subtitle}
                   </h3>
-                  <p className="text-lg text-foreground/60 font-body leading-relaxed">
+                  <p className="text-lg text-foreground/90 font-body leading-relaxed">
                     {section.text}
                   </p>
                 </div>
@@ -200,10 +200,10 @@ export default function Home() {
               className="min-h-screen flex flex-col items-center justify-center gap-12 p-8 bg-transparent"
             >
               <div className="text-center relative">
-                <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
+                <h2 className="font-headline text-5xl md:text-7xl text-primary mb-2" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                   Strategic Masters at Your Service.
                 </h2>
-                <p className="text-lg text-foreground/60 mb-8" style={{ textShadow: '0px 0px 10px rgba(0,0,0,0.7)'}}>
+                <p className="text-lg text-foreground/60 mb-8" style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.8)'}}>
                    Challenge the Kings.
                 </p>
               </div>
