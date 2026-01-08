@@ -101,20 +101,10 @@ export default function ChessGame() {
             darkSquare: "#A52A2A", 
             lightSquare: "#F5DEB3", 
           }}
-           customPieces={{
-            wP: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wp.svg')", backgroundSize: 'contain' }} />,
-            wR: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wr.svg')", backgroundSize: 'contain' }} />,
-            wN: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wn.svg')", backgroundSize: 'contain' }} />,
-            wB: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wb.svg')", backgroundSize: 'contain' }} />,
-            wQ: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wq.svg')", backgroundSize: 'contain' }} />,
-            wK: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wk.svg')", backgroundSize: 'contain' }} />,
-            bP: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bp.svg')", backgroundSize: 'contain' }} />,
-            bR: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/br.svg')", backgroundSize: 'contain' }} />,
-            bN: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bn.svg')", backgroundSize: 'contain' }} />,
-            bB: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bb.svg')", backgroundSize: 'contain' }} />,
-            bQ: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bq.svg')", backgroundSize: 'contain' }} />,
-            bK: ({ squareWidth }) => <div style={{ width: squareWidth, height: squareWidth, backgroundImage: "url('https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bk.svg')", backgroundSize: 'contain' }} />,
-          }}
+          customPieces={undefined}
+          customLightSquareStyle={{ backgroundColor: '#F5DEB3' }}
+          customDarkSquareStyle={{ backgroundColor: '#A52A2A' }}
+          pieceTheme="neo"
         />
       </div>
        <div className="w-full max-w-lg flex justify-between items-center p-2 bg-card rounded-md shadow-inner">
